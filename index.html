@@ -650,10 +650,10 @@
       <!-- =================================================================== -->
       <!-- WORKSPACE LIFE OS: GOAL BULANAN, MISI MINGGUAN+TODO, GEBLAK, PROFIL -->
       <!-- =================================================================== -->
-      <div data-vip-panel="workspace_section" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div data-vip-panel="workspace_section" class="grid grid-cols-1 gap-5 items-start">
 
         <!-- KOLOM KIRI (5 KOLOM): GOAL BULANAN, MISI MINGGUAN + TO-DO, GEBLAK KELUARGA, NOTES -->
-        <div id="vipLeftCardsContainer" class="lg:col-span-5 space-y-5">
+        <div id="vipLeftCardsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-5">
 
           <!-- 1. GOAL BULANAN -->
           <div data-vip-panel="goal_card" class="bg-white rounded-3xl p-5 border border-lontar-300 shadow-xs space-y-3.5">
@@ -759,13 +759,13 @@
 
         </div>
 
-        <!-- KOLOM KANAN (7 KOLOM): CETAK BIRU PROFIL KELAHIRAN & KOMPAS STRATEGIS -->
-        <div class="lg:col-span-7 space-y-4">
-          <div id="vipAiReportContainer" class="bg-white rounded-3xl p-5 sm:p-7 border border-lontar-300 shadow-xs space-y-6">
-            <!-- Dirender otomatis untuk member VIP aktif -->
-          </div>
-        </div>
+      </div>
 
+      <!-- CETAK BIRU PROFIL KELAHIRAN & STRATEGI (PANEL UTAMA) -->
+      <div data-vip-panel="report_section" class="bg-white rounded-3xl p-5 sm:p-7 border border-lontar-300 shadow-xs">
+        <div id="vipAiReportContainer" class="space-y-6">
+          <!-- Dirender otomatis untuk member VIP aktif -->
+        </div>
       </div>
       </div>
     </section>
@@ -3106,7 +3106,8 @@
         containerId: 'vipMainSectionsContainer',
         items: [
           { key: 'checkin_section', label: 'Rasa Dina Iki & Kalibrasi Batin' },
-          { key: 'workspace_section', label: 'Workspace Life OS & Proyeksi AI' }
+          { key: 'workspace_section', label: 'Workspace Life OS' },
+          { key: 'report_section', label: 'Cetak Biru Profil Kelahiran & Strategi' }
         ]
       },
       leftCards: {
@@ -3123,7 +3124,7 @@
 
     function getDefaultVipPanelLayout() {
       return {
-        mainSections: ['checkin_section', 'workspace_section'],
+        mainSections: ['checkin_section', 'workspace_section', 'report_section'],
         leftCards: ['goal_card', 'mission_card', 'geblak_card', 'notes_card']
       };
     }
@@ -3134,14 +3135,16 @@
         const raw = localStorage.getItem(VIP_LAYOUT_STORAGE_KEY);
         if (!raw) return defaults;
         const parsed = JSON.parse(raw);
-        return {
-          mainSections: Array.isArray(parsed.mainSections) && parsed.mainSections.length === defaults.mainSections.length
-            ? parsed.mainSections
-            : defaults.mainSections,
-          leftCards: Array.isArray(parsed.leftCards) && parsed.leftCards.length === defaults.leftCards.length
-            ? parsed.leftCards
-            : defaults.leftCards
-        };
+        const merged = {};
+        Object.keys(defaults).forEach(groupKey => {
+          const validKeys = defaults[groupKey];
+          const saved = Array.isArray(parsed[groupKey])
+            ? parsed[groupKey].filter(k => validKeys.includes(k))
+            : [];
+          validKeys.forEach(k => { if (!saved.includes(k)) saved.push(k); });
+          merged[groupKey] = saved;
+        });
+        return merged;
       } catch (e) {
         return defaults;
       }
@@ -4722,6 +4725,7 @@
     });
 
     window.addEventListener('DOMContentLoaded', () => {
+      applyVipPanelLayout();
       const params = new URLSearchParams(window.location.search);
       if (params.get('panel') === 'admin') {
         openAdminPinModal();
