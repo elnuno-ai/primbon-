@@ -255,9 +255,9 @@
           <div>
             <span class="text-[10px] font-bold uppercase tracking-wider text-sogan-600">Klimatologi &amp; Agraris Nusantara</span>
             <h4 class="font-display text-lg font-extrabold text-lumut-900">12 Siklus Pranata Mangsa (Kalender Surya)</h4>
-          </div>
-          <button type="button" onclick="toggleAllMangsaDrawer()" class="p-1.5 rounded-xl bg-lontar-100 hover:bg-lontar-200 text-stone-600">
-            <i data-lucide="x" class="w-4 h-4"></i>
+          <button type="button" onclick="openAddMemberModal()" id="btnOpenAddMemberVip" class="shrink-0 px-4 py-2.5 rounded-2xl bg-sogan-600 hover:bg-sogan-500 text-white text-xs sm:text-sm font-bold shadow-md transition flex items-center justify-center gap-2 active:scale-95">
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+            <span id="btnOpenAddMemberLabel">+ Tambah Profil Member (2/2)</span>
           </button>
         </div>
         <div id="mangsaGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
@@ -563,7 +563,8 @@
       <!-- =================================================================== -->
       <!-- FITUR UNGGULAN: CHECK-IN EMOSI "RASA DINA IKI" + JANGKAR HARIAN     -->
       <!-- =================================================================== -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div id="vipMainSectionsContainer" class="space-y-5">
+      <div data-vip-panel="checkin_section" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <!-- KIRI (6 KOLOM): FORM CHECK-IN 4 LANGKAH + JANGKAR -->
         <div class="lg:col-span-6 bg-white rounded-3xl p-5 sm:p-6 border border-lontar-300 shadow-xs space-y-5">
           <div class="flex items-start justify-between gap-2 border-b border-lontar-200 pb-3">
@@ -649,13 +650,13 @@
       <!-- =================================================================== -->
       <!-- WORKSPACE LIFE OS: GOAL BULANAN, MISI MINGGUAN+TODO, GEBLAK, PROFIL -->
       <!-- =================================================================== -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div data-vip-panel="workspace_section" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
         <!-- KOLOM KIRI (5 KOLOM): GOAL BULANAN, MISI MINGGUAN + TO-DO, GEBLAK KELUARGA, NOTES -->
-        <div class="lg:col-span-5 space-y-5">
+        <div id="vipLeftCardsContainer" class="lg:col-span-5 space-y-5">
 
           <!-- 1. GOAL BULANAN -->
-          <div class="bg-white rounded-3xl p-5 border border-lontar-300 shadow-xs space-y-3.5">
+          <div data-vip-panel="goal_card" class="bg-white rounded-3xl p-5 border border-lontar-300 shadow-xs space-y-3.5">
             <div class="flex items-center justify-between border-b border-lontar-200 pb-2.5">
               <div>
                 <span class="text-[10px] font-bold uppercase tracking-wider text-sogan-600">Target Makro Siklus</span>
@@ -682,7 +683,7 @@
           </div>
 
           <!-- 2. AKSI MISI MINGGUAN + TO-DO LIST DI TIAP MISI -->
-          <div class="bg-white rounded-3xl p-5 border border-lontar-300 shadow-xs space-y-3.5">
+          <div data-vip-panel="mission_card" class="bg-white rounded-3xl p-5 border border-lontar-300 shadow-xs space-y-3.5">
             <div class="flex items-center justify-between border-b border-lontar-200 pb-2.5">
               <div>
                 <span class="text-[10px] font-bold uppercase tracking-wider text-sogan-600">Eksekusi Terjadwal ke Kalender</span>
@@ -710,7 +711,7 @@
           </div>
 
           <!-- 3. LINGKAR KELUARGA & HARI GEBLAK LELUHUR -->
-          <div class="bg-white rounded-3xl p-5 border border-lontar-300 shadow-xs space-y-3.5">
+          <div data-vip-panel="geblak_card" class="bg-white rounded-3xl p-5 border border-lontar-300 shadow-xs space-y-3.5">
             <div class="flex items-center justify-between border-b border-lontar-200 pb-2.5">
               <div>
                 <span class="text-[10px] font-bold uppercase tracking-wider text-purple-700">Doa &amp; Manajemen Risiko Keluarga</span>
@@ -738,7 +739,7 @@
           </div>
 
           <!-- 4. NOTES & JURNAL REFLEKSI WETON -->
-          <div class="bg-white rounded-3xl p-5 border border-lontar-300 shadow-xs space-y-3">
+          <div data-vip-panel="notes_card" class="bg-white rounded-3xl p-5 border border-lontar-300 shadow-xs space-y-3">
             <div class="flex items-center justify-between border-b border-lontar-200 pb-2.5">
               <h4 class="font-display font-extrabold text-base text-lumut-900 flex items-center gap-1.5">
                 <i data-lucide="notebook-pen" class="w-4 h-4 text-sogan-600"></i>
@@ -765,6 +766,7 @@
           </div>
         </div>
 
+      </div>
       </div>
     </section>
 
@@ -880,214 +882,221 @@
     </div>
   </div>
 
-  <!-- ======================================================================= -->
-  <!-- MODALS: TAMBAH MEMBER, KAMUS, FAQ, VAPID, FEEDBACK, ADMIN, UNLOCK SINERGI -->
-  <!-- ======================================================================= -->
-
-  <!-- MODAL: TAMBAH PROFIL MEMBER -->
-  <div id="addMemberModal" class="hidden fixed inset-0 z-50 bg-lumut-900/70 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-lontar-50 rounded-3xl max-w-md w-full border border-lontar-300 shadow-2xl overflow-hidden tab-fade max-h-[92vh] flex flex-col">
-      <div class="bg-kawung-pattern p-5 text-lontar-100 flex items-start justify-between gap-3 shrink-0">
+  <!-- MODAL TAMBAH PROFIL MEMBER -->
+  <div id="addMemberModal" class="hidden fixed inset-0 z-50 bg-lumut-900/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-lontar-50 rounded-3xl max-w-md w-full border border-lontar-300 shadow-2xl overflow-hidden tab-fade">
+      <div class="bg-kawung-pattern p-5 text-lontar-100 flex items-center justify-between">
         <div>
-          <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Profil Personal</span>
-          <h3 class="font-display text-lg font-extrabold text-white mt-0.5">Tambah Anggota / Profil VIP</h3>
+          <h4 class="font-display text-base font-extrabold text-white">+ Tambah Profil Member / Keluarga</h4>
+          <p id="memberQuotaModalSubtitle" class="text-[11px] text-amber-300 mt-0.5">Kuota Profil Paket Bulanan: 2 / 2 Terpakai</p>
         </div>
-        <button type="button" onclick="closeAddMemberModal()" aria-label="Tutup" class="p-1.5 rounded-xl bg-lumut-900/60 text-lontar-200 hover:text-white">
-          <i data-lucide="x" class="w-5 h-5"></i>
+        <button type="button" onclick="closeAddMemberModal()" class="p-1.5 rounded-xl bg-lumut-900/60 text-lontar-200 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <form onsubmit="submitNewMemberProfile(event)" class="p-5 space-y-3 overflow-y-auto">
+      <div id="memberQuotaLimitNotice" class="hidden p-5 space-y-3 text-xs">
+        <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 space-y-1.5">
+          <div class="font-extrabold text-sm text-lumut-900">Kuota Profil Paket Anda Sudah Penuh</div>
+          <p id="memberQuotaLimitDesc" class="leading-relaxed">Paket Bulanan dibatasi maksimal 2 profil (1 Utama + 1 Pendamping) untuk menjaga penggunaan personal &amp; pasangan.</p>
+        </div>
+        <button type="button" id="btnUpgradeQuotaLifetime" onclick="upgradeActiveAccountToLifetime()" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm transition flex items-center justify-center gap-1.5">
+          <i data-lucide="crown" class="w-4 h-4 text-amber-300"></i>
+          <span>Upgrade ke Sekali Bayar / Lifetime (Hingga 5 Profil)</span>
+        </button>
+      </div>
+      <form id="addMemberFormBody" onsubmit="submitNewMemberProfile(event)" class="p-5 space-y-3 text-xs">
         <div>
-          <label for="memberModalNama" class="block text-xs font-bold text-stone-700 mb-1">Nama Lengkap / Panggilan</label>
-          <input type="text" id="memberModalNama" required placeholder="Contoh: Ayu Lestari" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-lontar-300 text-sm focus:outline-none focus:ring-2 focus:ring-sogan-600">
+          <label class="block font-bold text-stone-700 mb-1">Nama Profil</label>
+          <input type="text" id="memberModalNama" required placeholder="Contoh: Bima Sakti" class="w-full px-3.5 py-2 rounded-xl bg-white border border-lontar-300 text-sm">
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label for="memberModalRelasi" class="block text-xs font-bold text-stone-700 mb-1">Relasi</label>
-            <select id="memberModalRelasi" class="w-full px-3 py-2 rounded-xl bg-white border border-lontar-300 text-xs font-semibold text-lumut-900">
-              <option value="Pribadi">Pribadi</option>
+            <label class="block font-bold text-stone-700 mb-1">Relasi</label>
+            <select id="memberModalRelasi" class="w-full px-3 py-2 rounded-xl bg-white border border-lontar-300">
               <option value="Pasangan">Pasangan</option>
-              <option value="Keluarga">Keluarga</option>
-              <option value="Rekan">Rekan</option>
+              <option value="Anak">Anak</option>
+              <option value="Partner Bisnis">Partner Bisnis</option>
+              <option value="Pribadi">Pribadi</option>
             </select>
           </div>
           <div>
-            <label for="memberModalFokus" class="block text-xs font-bold text-stone-700 mb-1">Fokus</label>
-            <select id="memberModalFokus" class="w-full px-3 py-2 rounded-xl bg-white border border-lontar-300 text-xs font-semibold text-lumut-900">
-              <option value="bisnis">Bisnis / Usaha</option>
-              <option value="keluarga">Keluarga</option>
-              <option value="karier">Karier</option>
-              <option value="kesehatan">Kesehatan</option>
+            <label class="block font-bold text-stone-700 mb-1">Tanggal Lahir</label>
+            <input type="date" id="memberModalBirth" value="1995-04-18" required class="w-full px-3 py-2 rounded-xl bg-white border border-lontar-300">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-stone-700 mb-1">Jangkar Batin</label>
+            <select id="memberModalAnchorMode" class="w-full px-3 py-2 rounded-xl bg-white border border-lontar-300">
+              <option value="tilawah">📖 Tilawah Al-Qur'an</option>
+              <option value="universal">🧘 Refleksi Universal</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-stone-700 mb-1">Fokus Utama</label>
+            <select id="memberModalFokus" class="w-full px-3 py-2 rounded-xl bg-white border border-lontar-300">
+              <option value="bisnis">Bisnis &amp; Karier</option>
+              <option value="keluarga">Keluarga &amp; Harmoni</option>
             </select>
           </div>
         </div>
-        <div>
-          <label for="memberModalBirth" class="block text-xs font-bold text-stone-700 mb-1">Tanggal Lahir Masehi</label>
-          <input type="date" id="memberModalBirth" required value="1993-05-12" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-lontar-300 text-sm font-medium">
-        </div>
-        <div>
-          <label for="memberModalAnchorMode" class="block text-xs font-bold text-stone-700 mb-1">Mode Jangkar Batin</label>
-          <select id="memberModalAnchorMode" class="w-full px-3 py-2 rounded-xl bg-white border border-lontar-300 text-xs font-semibold text-lumut-900">
-            <option value="tilawah">📖 Tilawah Al-Qur'an &amp; Tadabbur (Muslim)</option>
-            <option value="universal">🧘 Refleksi Universal &amp; Sesanti Nusantara</option>
-          </select>
-        </div>
-        <button type="submit" class="w-full py-3 rounded-xl bg-sogan-600 hover:bg-sogan-700 text-white text-sm font-bold transition">
-          Simpan Profil &amp; Sinkronkan
+        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-lumut-800 hover:bg-lumut-700 text-white font-bold text-sm">
+          Simpan &amp; Sinkronkan Profil
         </button>
       </form>
     </div>
   </div>
 
-  <!-- MODAL: KAMUS ISTILAH JAWA -->
-  <div id="kamusModal" class="hidden fixed inset-0 z-50 bg-lumut-900/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-lontar-50 rounded-3xl max-w-2xl w-full border border-lontar-300 shadow-2xl overflow-hidden tab-fade max-h-[90vh] flex flex-col">
-      <div class="bg-kawung-pattern p-5 text-lontar-100 flex items-start justify-between gap-3 shrink-0">
-        <div>
-          <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Kamus Rasional</span>
-          <h3 class="font-display text-lg font-extrabold text-white mt-0.5">Istilah Jawa &amp; Penjelasan Rasional</h3>
-        </div>
-        <button type="button" onclick="closeKamusModal()" aria-label="Tutup" class="p-1.5 rounded-xl bg-lumut-900/60 text-lontar-200 hover:text-white">
-          <i data-lucide="x" class="w-5 h-5"></i>
+  <!-- MODAL KAMUS ISTILAH JAWA -->
+  <div id="kamusModal" class="hidden fixed inset-0 z-50 bg-lumut-900/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-lontar-50 rounded-3xl max-w-lg w-full border border-lontar-300 shadow-2xl overflow-hidden max-h-[88vh] flex flex-col">
+      <div class="bg-kawung-pattern p-5 text-lontar-100 flex items-center justify-between shrink-0">
+        <h4 class="font-display text-base font-extrabold text-white">Kamus Istilah Jawa Rasional</h4>
+        <button type="button" onclick="closeKamusModal()" class="p-1.5 rounded-xl bg-lumut-900/60 text-lontar-200 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
       <div id="kamusListContainer" class="p-5 overflow-y-auto space-y-2.5"></div>
     </div>
   </div>
 
-  <!-- MODAL: FILOSOFI & FAQ INKLUSIF -->
-  <div id="faqModal" class="hidden fixed inset-0 z-50 bg-lumut-900/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-lontar-50 rounded-3xl max-w-2xl w-full border border-lontar-300 shadow-2xl overflow-hidden tab-fade max-h-[90vh] flex flex-col">
-      <div class="bg-kawung-pattern p-5 text-lontar-100 flex items-start justify-between gap-3 shrink-0">
-        <div>
-          <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Pendekatan Rasional &amp; Inklusif</span>
-          <h3 class="font-display text-lg font-extrabold text-white mt-0.5">Filosofi &amp; FAQ Inklusif</h3>
-        </div>
-        <button type="button" onclick="closeFaqModal()" aria-label="Tutup" class="p-1.5 rounded-xl bg-lumut-900/60 text-lontar-200 hover:text-white">
-          <i data-lucide="x" class="w-5 h-5"></i>
+  <!-- MODAL FILOSOFI & FAQ -->
+  <div id="faqModal" class="hidden fixed inset-0 z-50 bg-lumut-900/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-lontar-50 rounded-3xl max-w-lg w-full border border-lontar-300 shadow-2xl overflow-hidden max-h-[88vh] flex flex-col">
+      <div class="bg-kawung-pattern p-5 text-lontar-100 flex items-center justify-between shrink-0">
+        <h4 class="font-display text-base font-extrabold text-white">Filosofi &amp; FAQ Inklusif</h4>
+        <button type="button" onclick="closeFaqModal()" class="p-1.5 rounded-xl bg-lumut-900/60 text-lontar-200 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <div id="faqListContainer" class="p-5 overflow-y-auto space-y-2.5"></div>
+      <div id="faqListContainer" class="p-5 overflow-y-auto space-y-3"></div>
     </div>
   </div>
 
-  <!-- MODAL: PENGINGAT VAPID -->
-  <div id="vapidModal" class="hidden fixed inset-0 z-50 bg-lumut-900/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-lontar-50 rounded-3xl max-w-md w-full border border-lontar-300 shadow-2xl overflow-hidden tab-fade">
-      <div class="bg-kawung-pattern p-5 text-lontar-100 flex items-start justify-between gap-3">
-        <div>
-          <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Web Push</span>
-          <h3 class="font-display text-lg font-extrabold text-white mt-0.5">Pengingat Hari Penting</h3>
-        </div>
-        <button type="button" onclick="closeVapidModal()" aria-label="Tutup" class="p-1.5 rounded-xl bg-lumut-900/60 text-lontar-200 hover:text-white">
-          <i data-lucide="x" class="w-5 h-5"></i>
+  <!-- MODAL PENGINGAT PUSH -->
+  <div id="vapidModal" class="hidden fixed inset-0 z-50 bg-lumut-900/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-lontar-50 rounded-3xl max-w-md w-full border border-lontar-300 shadow-2xl overflow-hidden">
+      <div class="bg-kawung-pattern p-5 text-lontar-100 flex items-center justify-between">
+        <h4 class="font-display text-base font-extrabold text-white">Pengingat Web Push (H-1 Siklus)</h4>
+        <button type="button" onclick="closeVapidModal()" class="p-1.5 rounded-xl bg-lumut-900/60 text-lontar-200 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <div class="p-5 space-y-3">
-        <p class="text-xs text-stone-600 leading-relaxed">Aktifkan pengingat untuk hari was, weton, geblak, dan peringatan penting lainnya. Simulasi notifikasi berikut menampilkan contoh pesan yang akan Anda terima.</p>
-        <button type="button" onclick="triggerVapidTestNotification()" class="w-full py-3 rounded-xl bg-lumut-800 hover:bg-lumut-700 text-white text-sm font-bold transition flex items-center justify-center gap-2">
-          <i data-lucide="bell-ring" class="w-4 h-4 text-amber-400"></i>
-          <span>Kirim Simulasi Notifikasi</span>
+      <div class="p-5 space-y-3 text-xs text-stone-700">
+        <p class="leading-relaxed">Aktifkan pengingat otomatis pada pukul <strong>19.30 WIB</strong> menjelang pergantian hari Jawa (ba'da Maghrib) untuk hari <strong>Weton Pribadi, Hari Was, Taliwangke,</strong> dan <strong>Hari Geblak Keluarga</strong>.</p>
+        <button type="button" onclick="triggerVapidTestNotification(); closeVapidModal();" class="w-full py-2.5 px-4 rounded-xl bg-sogan-600 hover:bg-sogan-700 text-white font-bold text-xs">
+          Uji Simulasi Notifikasi H-1 Sekarang
         </button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: SARAN & EVALUASI -->
-  <div id="feedbackModal" class="hidden fixed inset-0 z-50 bg-lumut-900/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-lontar-50 rounded-3xl max-w-md w-full border border-lontar-300 shadow-2xl overflow-hidden tab-fade">
-      <div class="bg-kawung-pattern p-5 text-lontar-100 flex items-start justify-between gap-3">
-        <div>
-          <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Kotak Masukan</span>
-          <h3 class="font-display text-lg font-extrabold text-white mt-0.5">Saran &amp; Evaluasi</h3>
-        </div>
-        <button type="button" onclick="closeFeedbackModal()" aria-label="Tutup" class="p-1.5 rounded-xl bg-lumut-900/60 text-lontar-200 hover:text-white">
-          <i data-lucide="x" class="w-5 h-5"></i>
+  <!-- MODAL BUKA 4 DIMENSI SINERGI (PAY-PER-UNLOCK TERPISAH) -->
+  <div id="unlockSinergiModal" class="hidden fixed inset-0 z-50 bg-lumut-900/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-lontar-50 rounded-3xl max-w-md w-full border border-sogan-600/50 shadow-2xl overflow-hidden">
+      <div class="bg-kawung-pattern p-5 text-lontar-100 flex items-center justify-between">
+        <h4 class="font-display text-base font-extrabold text-white">Buka Laporan Lengkap 4 Dimensi Sinergi</h4>
+        <button type="button" onclick="closeUnlockSinergiModal()" class="p-1.5 rounded-xl bg-lumut-900/60 text-lontar-200 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <form onsubmit="submitUserFeedback(event)" class="p-5 space-y-3">
+      <div class="p-5 space-y-3 text-xs">
+        <p class="text-stone-700 leading-relaxed">Akses sekali bayar (<strong>Rp 19.000</strong>) untuk membuka seluruh analisis <strong>Arus Rezeki (Siklus 7)</strong>, <strong>Sandang Pangan (Siklus 5)</strong>, <strong>Tata Peran (Siklus 4)</strong>, dan <strong>Sintesis Elemen</strong> tanpa wajib berlangganan VIP bulanan.</p>
+        <button type="button" onclick="confirmUnlockSinergiPass()" class="w-full py-3 px-4 rounded-xl bg-sogan-600 hover:bg-sogan-700 text-white font-extrabold text-sm">
+          Konfirmasi &amp; Buka Akses Sekarang
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KOTAK SARAN & EVALUASI PENGUNJUNG -->
+  <div id="feedbackModal" class="hidden fixed inset-0 z-50 bg-lumut-900/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-lontar-50 rounded-3xl max-w-md w-full border border-lontar-300 shadow-2xl overflow-hidden">
+      <div class="bg-kawung-pattern p-5 text-lontar-100 flex items-center justify-between">
+        <h4 class="font-display text-base font-extrabold text-white">Saran &amp; Evaluasi Aplikasi</h4>
+        <button type="button" onclick="closeFeedbackModal()" class="p-1.5 rounded-xl bg-lumut-900/60 text-lontar-200 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form onsubmit="submitUserFeedback(event)" class="p-5 space-y-3 text-xs">
         <div>
-          <label for="fbKategori" class="block text-xs font-bold text-stone-700 mb-1">Kategori</label>
-          <select id="fbKategori" class="w-full px-3 py-2 rounded-xl bg-white border border-lontar-300 text-xs font-semibold text-lumut-900">
+          <label class="block font-bold text-stone-700 mb-1">Kategori Masukan</label>
+          <select id="fbKategori" class="w-full px-3 py-2 rounded-xl bg-white border border-lontar-300">
             <option value="Akurasi Kalender / Primbon">Akurasi Kalender / Primbon</option>
             <option value="Ide Fitur Baru">Ide Fitur Baru</option>
-            <option value="Tampilan &amp; Pengalaman">Tampilan &amp; Pengalaman</option>
-            <option value="Lainnya">Lainnya</option>
+            <option value="Laporan Bug / Tampilan">Laporan Bug / Tampilan</option>
+            <option value="Kolaborasi / Kerja Sama">Kolaborasi / Kerja Sama</option>
           </select>
         </div>
         <div>
-          <label for="fbNama" class="block text-xs font-bold text-stone-700 mb-1">Nama (Opsional)</label>
-          <input type="text" id="fbNama" placeholder="Nama Anda" class="w-full px-3 py-2 rounded-xl bg-white border border-lontar-300 text-sm">
+          <label class="block font-bold text-stone-700 mb-1">Nama / Asal Daerah (Opsional)</label>
+          <input type="text" id="fbNama" placeholder="Contoh: Budi (Yogyakarta)" class="w-full px-3 py-2 rounded-xl bg-white border border-lontar-300">
         </div>
         <div>
-          <label for="fbPesan" class="block text-xs font-bold text-stone-700 mb-1">Pesan &amp; Evaluasi</label>
-          <textarea id="fbPesan" rows="3" required placeholder="Tulis saran, koreksi, atau ide fitur..." class="w-full px-3 py-2 rounded-xl bg-white border border-lontar-300 text-sm"></textarea>
+          <label class="block font-bold text-stone-700 mb-1">Pesan / Evaluasi</label>
+          <textarea id="fbPesan" rows="3" required placeholder="Tuliskan masukan atau saran pengembangan Anda..." class="w-full px-3 py-2 rounded-xl bg-white border border-lontar-300"></textarea>
         </div>
-        <button type="submit" class="w-full py-3 rounded-xl bg-sogan-600 hover:bg-sogan-700 text-white text-sm font-bold transition">Kirim Evaluasi</button>
+        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-lumut-800 hover:bg-lumut-700 text-white font-bold text-xs">
+          Kirim Masukan
+        </button>
       </form>
     </div>
   </div>
 
-  <!-- MODAL: ADMIN PIN -->
-  <div id="adminPinModal" class="hidden fixed inset-0 z-50 bg-lumut-900/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-lontar-50 rounded-3xl max-w-sm w-full border border-lontar-300 shadow-2xl overflow-hidden">
-      <div class="bg-kawung-pattern p-5 text-lontar-100 flex items-start justify-between gap-3">
-        <div>
-          <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Stealth Admin Gate</span>
-          <h3 class="font-display text-lg font-extrabold text-white mt-0.5">Akses Dashboard Admin</h3>
-        </div>
-        <button type="button" onclick="closeAdminPinModal()" aria-label="Tutup" class="p-1.5 rounded-xl bg-lumut-800 text-lontar-200 hover:text-white">
-          <i data-lucide="x" class="w-5 h-5"></i>
+  <!-- MODAL GERBANG PIN ADMIN (TERSEMBUNYI) -->
+  <div id="adminPinModal" class="hidden fixed inset-0 z-50 bg-lumut-900/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-lontar-50 rounded-3xl max-w-xs w-full border border-sogan-600/50 shadow-2xl overflow-hidden">
+      <div class="bg-kawung-pattern p-4 text-lontar-100 flex items-center justify-between">
+        <span class="text-xs font-extrabold text-amber-300">🔐 Gerbang Konsol Pengelola</span>
+        <button type="button" onclick="closeAdminPinModal()" class="text-lontar-200 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <form onsubmit="verifyAdminPin(event)" class="p-5 space-y-3">
-        <p class="text-xs text-stone-600 leading-relaxed">Masukkan PIN Admin untuk membuka analitik kunjungan dan kotak saran pengguna.</p>
-        <input type="password" id="adminPinInput" inputmode="numeric" maxlength="8" required placeholder="••••" class="w-full px-4 py-3 rounded-2xl bg-white border border-lontar-300 text-center font-display text-xl font-extrabold tracking-[0.4em] text-lumut-900 focus:outline-none focus:ring-2 focus:ring-sogan-600">
-        <button type="submit" class="w-full py-3 rounded-xl bg-lumut-800 hover:bg-lumut-700 text-white text-sm font-bold transition">Buka Dashboard Admin</button>
+      <form onsubmit="verifyAdminPin(event)" class="p-4 space-y-3 text-xs">
+        <label class="block font-bold text-stone-700">Masukkan PIN Otorisasi Admin:</label>
+        <input type="password" id="adminPinInput" required placeholder="••••" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-lontar-300 text-center text-base font-extrabold tracking-widest">
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-lumut-800 hover:bg-lumut-700 text-white font-bold">
+          Buka Dashboard Admin
+        </button>
       </form>
     </div>
   </div>
 
-  <!-- MODAL: ADMIN DASHBOARD -->
-  <div id="adminDashboardModal" class="hidden fixed inset-0 z-50 bg-lumut-900/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-    <div class="bg-lontar-50 rounded-3xl max-w-4xl w-full border border-lontar-300 shadow-2xl overflow-hidden tab-fade max-h-[90vh] flex flex-col">
-      <div class="bg-kawung-pattern p-5 text-lontar-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+  <!-- MODAL DASHBOARD ADMIN TERSEMBUNYI -->
+  <div id="adminDashboardModal" class="hidden fixed inset-0 z-50 bg-lumut-900/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-lontar-100 rounded-3xl max-w-4xl w-full border border-sogan-600/50 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="bg-kawung-pattern p-4 sm:p-5 text-lontar-100 flex items-center justify-between gap-2 shrink-0">
         <div>
-          <div class="flex items-center gap-2">
-            <span class="px-2 py-0.5 rounded-md bg-amber-400 text-lumut-900 text-[10px] font-extrabold uppercase tracking-wider">Admin Console</span>
-            <span class="text-[11px] text-lontar-300">Analitik Kunjungan &amp; Evaluasi</span>
-          </div>
-          <h3 class="font-display text-lg sm:text-xl font-extrabold text-white mt-1">Dashboard Admin</h3>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Stealth Admin Console</span>
+          <h4 class="font-display text-base sm:text-lg font-extrabold text-white">Analitik Kunjungan, Transaksi VIP &amp; Evaluasi</h4>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="simulateTrafficBurst()" class="px-3 py-1.5 rounded-xl bg-lumut-800 hover:bg-lumut-700 text-amber-300 border border-lumut-700 text-xs font-bold transition">+ Simulasi Trafik</button>
-          <button type="button" onclick="closeAdminDashboard()" aria-label="Tutup" class="p-2 rounded-xl bg-lumut-900/70 text-lontar-200 hover:text-white">
+          <button type="button" onclick="simulateTrafficBurst()" class="px-2.5 py-1.5 rounded-xl bg-sogan-600 hover:bg-sogan-500 text-white text-[11px] font-bold">
+            + Simulasi Visit
+          </button>
+          <button type="button" onclick="closeAdminDashboard()" class="p-1.5 rounded-xl bg-lumut-900/70 text-lontar-200 hover:text-white">
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
       </div>
-      <div id="adminDashboardBody" class="p-5 overflow-y-auto space-y-5"></div>
+      <div id="adminDashboardBody" class="p-4 sm:p-5 overflow-y-auto space-y-4"></div>
     </div>
   </div>
 
-  <!-- MODAL: UNLOCK 4 DIMENSI SINERGI -->
-  <div id="unlockSinergiModal" class="hidden fixed inset-0 z-50 bg-lumut-900/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-lontar-50 rounded-3xl max-w-sm w-full border border-lontar-300 shadow-2xl overflow-hidden">
-      <div class="bg-kawung-pattern p-5 text-lontar-100 flex items-start justify-between gap-3">
-        <div>
-          <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Akses Khusus</span>
-          <h3 class="font-display text-lg font-extrabold text-white mt-0.5">Buka 4 Dimensi Sinergi</h3>
-        </div>
-        <button type="button" onclick="closeUnlockSinergiModal()" aria-label="Tutup" class="p-1.5 rounded-xl bg-lumut-800 text-lontar-200 hover:text-white">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-      <div class="p-5 space-y-3">
-        <p class="text-xs text-stone-600 leading-relaxed">Buka analisis lengkap 4 dimensi sinergi pasangan/partner, termasuk protokol penyelaras dan rekomendasi tanggal akad/lamaran.</p>
-        <button type="button" onclick="confirmUnlockSinergiPass()" class="w-full py-3 rounded-xl bg-sogan-600 hover:bg-sogan-700 text-white text-sm font-bold transition">Buka Akses Lengkap</button>
-      </div>
+  <!-- FOOTER HALUS + TOMBOL SARAN & EVALUASI -->
+  <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 pt-8 pb-4 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-stone-500 border-t border-lontar-300/70 mt-8">
+    <div>
+      <strong>Pawukon &amp; Kalpa</strong> — Kalibrasi Kalender Jawa Kurup Asapon, Pranata Mangsa &amp; Personal Life OS.
     </div>
-  </div>
+    <div class="flex items-center gap-3">
+      <button type="button" onclick="openFaqModal()" class="hover:text-lumut-900 font-semibold">Filosofi &amp; FAQ</button>
+      <span>•</span>
+      <button type="button" onclick="openFeedbackModal()" class="text-sogan-700 hover:underline font-bold flex items-center gap-1">
+        <i data-lucide="message-square-plus" class="w-3.5 h-3.5"></i>
+        <span>Saran &amp; Evaluasi</span>
+      </button>
+    </div>
+  </footer>
 
   <!-- TOAST NOTIFICATION -->
   <div id="toastBanner" class="hidden fixed bottom-20 md:bottom-6 right-4 z-50 bg-lumut-900 text-lontar-100 px-4 py-3 rounded-2xl shadow-xl border border-sogan-600/50 text-xs font-semibold flex items-center gap-2.5 tab-fade max-w-sm">
@@ -3060,26 +3069,25 @@
       card.innerHTML = `
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-lontar-200 pb-4">
           <div>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-sogan-600">Kalibrasi Hari Wafat (Geblak dihitung ke-1)</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-sogan-600">Pakem Perhitungan Hari Wafat Jawa</span>
             <h4 class="font-display text-xl font-extrabold text-lumut-900 mt-0.5">${escapeHtml(nama)}</h4>
-            <p class="text-xs text-stone-500 mt-0.5">Geblak: ${wafatInfo.dina.name} ${wafatInfo.pasaran.name}, ${wafatInfo.day} ${BULAN_MASEHI[wafatInfo.month - 1]} ${wafatInfo.year} (${wafatInfo.jawaDay} ${wafatInfo.jawaMonthName} ${wafatInfo.jawaYear})</p>
+            <p class="text-xs text-stone-500 mt-0.5">Geblak: ${wafatInfo.dina.name} ${wafatInfo.pasaran.name}, ${wafatInfo.day} ${BULAN_MASEHI[wafatInfo.month - 1]} ${wafatInfo.year}</p>
           </div>
-          <button type="button" onclick="copyTextSafe(\`${escapeHtml(shareLines).replace(/`/g, '\\`')}\`, 'Jadwal selamatan siap ditempel ke WhatsApp keluarga!')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="copyTextSafe('${escapeHtml(shareLines).replace(/'/g, "\\'").replace(/\n/g, '\\n')}', 'Jadwal Selamatan siap ditempel ke WhatsApp!')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shrink-0">
             <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
             <span>Salin Jadwal WA</span>
           </button>
         </div>
-
         <div class="space-y-2">
           ${rows.map((r, idx) => `
             <div class="p-3 rounded-2xl border ${idx === 0 ? 'bg-purple-50/70 border-purple-200' : 'bg-lontar-50 border-lontar-200'} flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs">
               <div>
                 <div class="font-extrabold text-lumut-900">${r.label}</div>
-                <div class="text-[11px] text-stone-500">${r.note} • ${r.hijriStr}</div>
+                <div class="text-[11px] text-stone-500">${r.note}</div>
               </div>
               <div class="sm:text-right">
-                <div class="font-bold text-sogan-700">${r.wetonStr}, ${r.masehiStr}</div>
-                <div class="text-[11px] text-stone-600">${r.jawaStr}</div>
+                <div class="font-extrabold text-sogan-700">${r.wetonStr}, ${r.masehiStr}</div>
+                <div class="text-[11px] text-stone-600">${r.jawaStr} • ${r.hijriStr}</div>
               </div>
             </div>
           `).join('')}
@@ -3089,16 +3097,113 @@
     }
 
     /**
-     * 10. TAB 3: MEMBER VIP DASHBOARD (RASA DINA IKI, JANGKAR & PERSONAL LIFE OS)
+     * 10. TAB 3: MEMBER VIP (RASA DINA IKI, JANGKAR HARIAN, & PROYEKSI AI SIKLUS)
      */
+    const VIP_LAYOUT_STORAGE_KEY = 'pawukon_kalpa_vip_layout_v1';
+    const VIP_PANEL_GROUPS = {
+      mainSections: {
+        label: 'Urutan Bagian Utama VIP',
+        containerId: 'vipMainSectionsContainer',
+        items: [
+          { key: 'checkin_section', label: 'Rasa Dina Iki & Kalibrasi Batin' },
+          { key: 'workspace_section', label: 'Workspace Life OS & Proyeksi AI' }
+        ]
+      },
+      leftCards: {
+        label: 'Urutan Kartu Kolom Kiri Life OS',
+        containerId: 'vipLeftCardsContainer',
+        items: [
+          { key: 'goal_card', label: 'Goal Bulanan Member' },
+          { key: 'mission_card', label: 'Aksi Misi Mingguan & To-Do' },
+          { key: 'geblak_card', label: 'Catatan Hari Geblak Leluhur' },
+          { key: 'notes_card', label: 'Notes & Refleksi Harian' }
+        ]
+      }
+    };
+
+    function getDefaultVipPanelLayout() {
+      return {
+        mainSections: ['checkin_section', 'workspace_section'],
+        leftCards: ['goal_card', 'mission_card', 'geblak_card', 'notes_card']
+      };
+    }
+
+    function getVipPanelLayout() {
+      const defaults = getDefaultVipPanelLayout();
+      try {
+        const raw = localStorage.getItem(VIP_LAYOUT_STORAGE_KEY);
+        if (!raw) return defaults;
+        const parsed = JSON.parse(raw);
+        return {
+          mainSections: Array.isArray(parsed.mainSections) && parsed.mainSections.length === defaults.mainSections.length
+            ? parsed.mainSections
+            : defaults.mainSections,
+          leftCards: Array.isArray(parsed.leftCards) && parsed.leftCards.length === defaults.leftCards.length
+            ? parsed.leftCards
+            : defaults.leftCards
+        };
+      } catch (e) {
+        return defaults;
+      }
+    }
+
+    function saveVipPanelLayout(layout) {
+      try {
+        localStorage.setItem(VIP_LAYOUT_STORAGE_KEY, JSON.stringify(layout));
+      } catch (e) {}
+    }
+
+    function applyVipPanelLayout() {
+      const layout = getVipPanelLayout();
+      Object.keys(VIP_PANEL_GROUPS).forEach(groupKey => {
+        const grp = VIP_PANEL_GROUPS[groupKey];
+        const container = document.getElementById(grp.containerId);
+        if (!container) return;
+        const order = layout[groupKey] || [];
+        order.forEach(panelKey => {
+          const panelEl = container.querySelector(`[data-vip-panel="${panelKey}"]`);
+          if (panelEl) container.appendChild(panelEl);
+        });
+      });
+    }
+
+    function moveVipPanel(groupKey, itemKey, direction) {
+      const layout = getVipPanelLayout();
+      const arr = layout[groupKey];
+      if (!Array.isArray(arr)) return;
+      const idx = arr.indexOf(itemKey);
+      const targetIdx = idx + direction;
+      if (idx < 0 || targetIdx < 0 || targetIdx >= arr.length) return;
+      [arr[idx], arr[targetIdx]] = [arr[targetIdx], arr[idx]];
+      saveVipPanelLayout(layout);
+      applyVipPanelLayout();
+      renderAdminDashboard();
+      showToast('Urutan tata letak panel VIP diperbarui!');
+    }
+
+    function resetVipPanelLayout() {
+      saveVipPanelLayout(getDefaultVipPanelLayout());
+      applyVipPanelLayout();
+      renderAdminDashboard();
+      showToast('Urutan panel VIP dikembalikan ke default.');
+    }
+
+    let aiProjectionHorizon = 'mingguan';
+
+    function setAiProjectionHorizon(horizon) {
+      aiProjectionHorizon = horizon;
+      renderVipBlueprintReport();
+      if (window.lucide) lucide.createIcons();
+    }
+
     function setActiveMemberAnchorMode(mode) {
       const member = getActiveMember();
       if (!member) return;
       member.anchorMode = mode;
       saveState();
       renderVipDashboard();
-      renderCalendarGrid();
-      showToast(mode === 'tilawah' ? 'Jangkar Batin diatur ke Mode Tilawah Al-Qur\'an' : 'Jangkar Batin diatur ke Mode Refleksi Universal');
+      renderAllCalendarViews();
+      showToast(`Mode Jangkar Batin diubah ke ${mode === 'universal' ? 'Refleksi Universal' : "Tilawah Al-Qur'an"}.`);
     }
 
     function selectDraftMood(moodId) {
@@ -3107,66 +3212,57 @@
     }
 
     function toggleDraftEmotion(tag) {
-      if (draftCheckin.emotions.includes(tag)) {
-        draftCheckin.emotions = draftCheckin.emotions.filter(t => t !== tag);
-      } else {
-        draftCheckin.emotions.push(tag);
-      }
+      const idx = draftCheckin.emotions.indexOf(tag);
+      if (idx >= 0) draftCheckin.emotions.splice(idx, 1);
+      else draftCheckin.emotions.push(tag);
       renderMoodCheckinForm();
     }
 
     function toggleDraftTrigger(tag) {
-      if (draftCheckin.triggers.includes(tag)) {
-        draftCheckin.triggers = draftCheckin.triggers.filter(t => t !== tag);
-      } else {
-        draftCheckin.triggers.push(tag);
-      }
+      const idx = draftCheckin.triggers.indexOf(tag);
+      if (idx >= 0) draftCheckin.triggers.splice(idx, 1);
+      else draftCheckin.triggers.push(tag);
       renderMoodCheckinForm();
     }
 
     function renderMoodCheckinForm() {
       const member = getActiveMember();
       if (!member) return;
-      const key = formatDateKey(selectedDate);
-      const info = getFullDateInfo(selectedDate);
       const isUniversal = member.anchorMode === 'universal';
+      const info = getFullDateInfo(selectedDate);
 
-      document.getElementById('checkinCardMainTitle').textContent = isUniversal
-        ? 'Rasa Dina Iki & Refleksi Universal'
-        : 'Rasa Dina Iki & Tilawah Al-Qur\'an';
-      document.getElementById('checkinDateSubtitle').textContent = `${info.dina.name} ${info.pasaran.name}, ${info.day} ${BULAN_MASEHI[info.month - 1]} ${info.year}`;
+      const mainTitle = document.getElementById('checkinCardMainTitle');
+      const dateSub = document.getElementById('checkinDateSubtitle');
+      const streakBadge = document.getElementById('anchorStreakBadge');
+      if (mainTitle) mainTitle.textContent = isUniversal ? 'Rasa Dina Iki & Refleksi Universal' : "Rasa Dina Iki & Tilawah Al-Qur'an";
+      if (dateSub) dateSub.textContent = `${info.dina.name} ${info.pasaran.name}, ${info.day} ${BULAN_MASEHI[info.month - 1]} ${info.year}`;
 
-      // Hitung streak 7 hari terakhir
-      let doneCount = 0;
+      let streakCount = 0;
       for (let i = 0; i < 7; i++) {
         const k = formatDateKey(addDaysToDate(selectedDate, -i));
-        if (member.moodCheckins && member.moodCheckins[k]?.anchorDone) doneCount++;
+        if (member.moodCheckins && member.moodCheckins[k]?.anchorDone) streakCount++;
       }
-      document.getElementById('anchorStreakBadge').textContent = `${isUniversal ? '🧘' : '📖'} ${doneCount}/7 Hari`;
+      if (streakBadge) streakBadge.textContent = `${isUniversal ? '🧘' : '📖'} ${streakCount}/7 Hari`;
 
-      document.getElementById('anchorHabitIcon').textContent = isUniversal ? '🧘' : '📖';
-      document.getElementById('anchorHabitTitle').textContent = isUniversal
-        ? '4. Rutinitas Refleksi Hening & Jurnal Syukur'
-        : '4. Rutinitas Tilawah Al-Qur\'an Harian';
-      document.getElementById('anchorHabitSub').textContent = isUniversal
-        ? 'Jangkar kejernihan batin & regulasi emosi universal'
-        : 'Jangkar ketenangan batin & kejernihan pikiran';
-      document.getElementById('anchorCheckboxLabel').textContent = isUniversal ? 'Sudah Sesi' : 'Sudah Baca';
+      const habitIcon = document.getElementById('anchorHabitIcon');
+      const habitTitle = document.getElementById('anchorHabitTitle');
+      const habitSub = document.getElementById('anchorHabitSub');
+      const cbLabel = document.getElementById('anchorCheckboxLabel');
       const noteInput = document.getElementById('checkinAnchorNote');
-      if (noteInput) {
-        noteInput.placeholder = isUniversal
-          ? 'Praktik hening / syukur hari ini (mis: Hening napas 10 menit)'
-          : 'Surat / Juz yang dibaca (mis: QS. Al-Mulk 1-15)';
-      }
+      if (habitIcon) habitIcon.textContent = isUniversal ? '🧘' : '📖';
+      if (habitTitle) habitTitle.textContent = isUniversal ? '4. Rutinitas Refleksi Hening & Jurnal Syukur' : "4. Rutinitas Tilawah Al-Qur'an Harian";
+      if (habitSub) habitSub.textContent = isUniversal ? 'Jangkar kesadaran diri & Sesanti kebijaksanaan Nusantara' : 'Jangkar ketenangan batin & kejernihan pikiran';
+      if (cbLabel) cbLabel.textContent = isUniversal ? 'Sudah Refleksi' : 'Sudah Baca';
+      if (noteInput) noteInput.placeholder = isUniversal ? 'Catatan sesi hening / poin syukur hari ini...' : 'Surat / Juz / Halaman yang dibaca (mis: QS. Al-Mulk 1-15)';
 
       const moodContainer = document.getElementById('moodScaleSelector');
       if (moodContainer) {
         moodContainer.innerHTML = MOOD_SCALES.map(m => {
-          const active = draftCheckin.moodId === m.id;
+          const isSel = draftCheckin.moodId === m.id;
           return `
-            <button type="button" onclick="selectDraftMood('${m.id}')" class="p-2 rounded-2xl border text-center transition ${m.colorClass} ${active ? m.activeRing : 'opacity-80 hover:opacity-100'}">
-              <div class="text-xl sm:text-2xl">${m.emoji}</div>
-              <div class="text-[10px] font-extrabold mt-1 truncate">${m.label}</div>
+            <button type="button" onclick="selectDraftMood('${m.id}')" class="p-2 rounded-2xl border text-center transition ${m.colorClass} ${isSel ? m.activeRing : 'opacity-80 hover:opacity-100'}">
+              <div class="text-xl">${m.emoji}</div>
+              <div class="text-[10px] font-extrabold mt-1 leading-tight">${m.label}</div>
             </button>
           `;
         }).join('');
@@ -3175,16 +3271,16 @@
       const emoContainer = document.getElementById('emotionTagsContainer');
       if (emoContainer) {
         emoContainer.innerHTML = EMOTION_TAGS.map(tag => {
-          const active = draftCheckin.emotions.includes(tag);
-          return `<button type="button" onclick="toggleDraftEmotion('${tag}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition ${active ? 'bg-lumut-800 text-white' : 'bg-white text-stone-700 border border-lontar-300 hover:bg-lontar-100'}">${tag}</button>`;
+          const isSel = draftCheckin.emotions.includes(tag);
+          return `<button type="button" onclick="toggleDraftEmotion('${tag}')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold transition ${isSel ? 'bg-lumut-800 text-white' : 'bg-white text-stone-700 border border-lontar-300 hover:bg-lontar-100'}">${tag}</button>`;
         }).join('');
       }
 
       const trigContainer = document.getElementById('triggerTagsContainer');
       if (trigContainer) {
         trigContainer.innerHTML = TRIGGER_TAGS.map(tag => {
-          const active = draftCheckin.triggers.includes(tag);
-          return `<button type="button" onclick="toggleDraftTrigger('${tag}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition ${active ? 'bg-sogan-600 text-white' : 'bg-white text-stone-700 border border-lontar-300 hover:bg-lontar-100'}">${tag}</button>`;
+          const isSel = draftCheckin.triggers.includes(tag);
+          return `<button type="button" onclick="toggleDraftTrigger('${tag}')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold transition ${isSel ? 'bg-sogan-600 text-white' : 'bg-white text-stone-700 border border-lontar-300 hover:bg-lontar-100'}">${tag}</button>`;
         }).join('');
       }
     }
@@ -3193,60 +3289,64 @@
       const member = getActiveMember();
       if (!member) return;
       const key = formatDateKey(selectedDate);
-      draftCheckin.momentNote = document.getElementById('checkinMomentNote')?.value.trim() || '';
-      draftCheckin.anchorDone = Boolean(document.getElementById('checkinAnchorDone')?.checked);
-      draftCheckin.anchorNote = document.getElementById('checkinAnchorNote')?.value.trim() || '';
+      const momentNote = document.getElementById('checkinMomentNote')?.value.trim() || '';
+      const anchorDone = Boolean(document.getElementById('checkinAnchorDone')?.checked);
+      const anchorNote = document.getElementById('checkinAnchorNote')?.value.trim() || '';
 
       if (!member.moodCheckins) member.moodCheckins = {};
-      member.moodCheckins[key] = { ...draftCheckin };
+      member.moodCheckins[key] = {
+        moodId: draftCheckin.moodId,
+        emotions: [...draftCheckin.emotions],
+        triggers: [...draftCheckin.triggers],
+        momentNote,
+        anchorDone,
+        anchorNote
+      };
       saveState();
       recordVipMemberActivity(`Check-in Rasa Dina Iki (${key})`);
-
-      renderMoodCheckinForm();
       renderInstantCalibrationAndWeeklyInsight();
+      renderVipBlueprintReport();
       renderCalendarGrid();
       renderDateActionDrawer();
-      showToast('Check-in Rasa Dina Iki tersimpan & kalibrasi batin diperbarui!');
+      if (window.lucide) lucide.createIcons();
+      showToast('Check-in suasana hati tersimpan & kalibrasi AI diperbarui!');
     }
 
     function renderInstantCalibrationAndWeeklyInsight() {
       const member = getActiveMember();
       if (!member) return;
+      const isUniversal = member.anchorMode === 'universal';
       const key = formatDateKey(selectedDate);
       const saved = (member.moodCheckins && member.moodCheckins[key]) || draftCheckin;
-      const isUniversal = member.anchorMode === 'universal';
-      const isLowMood = saved.moodId === 'buruk' || saved.moodId === 'buruk_sekali';
+      const isLowMood = saved.moodId === 'buruk' || saved.moodId === 'buruk_sekali' || saved.emotions.some(e => ['Stres', 'Tertekan', 'Gelisah', 'Marah'].includes(e));
 
-      const anchorGuidance = isUniversal
+      const spiritualAnchorText = isUniversal
         ? (isLowMood
-            ? 'Sesanti Nusantara: "Sura dira jayaningrat, lebur dening pangastuti" — Redakan ketegangan dengan 5 menit pernapasan sadar (tarik 4 detik, tahan 4 detik, hembuskan 6 detik) sebelum mengambil keputusan.'
-            : 'Sesanti Nusantara: "Eling lan Waspada" — Pertahankan kejernihan hari ini dengan mencatat 3 hal yang berjalan baik dan 1 prioritas utama esok pagi.')
+            ? '<strong>Sesanti Nusantara (Sumeleh &amp; Eling):</strong> <em>"Sura dira jayaningrat, lebur dening pangastuti."</em> Tarik napas 4-7-8 selama 3 siklus, lalu tuliskan 1 hal yang berada dalam kendali Anda hari ini.'
+            : '<strong>Sesanti Penguat (Hamemayu Hayuning Bawana):</strong> Pertahankan kejernihan niat, syukuri kemajuan kecil hari ini, dan jaga keselarasan komunikasi dengan tim/keluarga.')
         : (isLowMood
-            ? 'Rujukan Tadabbur: QS. Al-Insyirah (94:5–6) & QS. At-Talaq (65:2–3) — Baca perlahan disertai terjemahannya sebagai jangkar ketenangan saat beban pikiran terasa berat.'
-            : 'Rujukan Tadabbur: QS. Ibrahim (14:7) & QS. Al-Mulk (67:1–5) — Jaga ritme syukur dan ketenangan hati agar produktivitas tetap terjaga.');
+            ? '<strong>Tadabbur Penenang (QS. Al-Insyirah 94:5–6 &amp; At-Talaq 65:2–3):</strong> Baca perlahan 5–10 ayat dengan terjemahannya untuk menurunkan ketegangan pikiran sebelum mengambil keputusan finansial/kerja.'
+            : '<strong>Penguat Konsistensi (QS. Ibrahim 14:7):</strong> Lanjutkan tilawah harian sebagai jangkar syukur dan penjaga fokus batin di tengah padatnya aktivitas.');
 
       const audioRec = isLowMood
-        ? 'Rekomendasi Audio Penyelaras: Gelombang Theta (4–7 Hz) / Binaural Calming selama 12–15 menit untuk menurunkan kortisol & meredakan overthinking.'
-        : 'Rekomendasi Audio Penyelaras: Gelombang Alpha (8–12 Hz) selama 15 menit untuk menjaga fokus kerja mendalam (deep work).';
+        ? '<strong>Rekomendasi Audio Penyelaras:</strong> Putar sesi frekuensi <em>Theta / Alpha Calm (8–10 Hz)</em> selama 12–15 menit untuk meredakan beban kognitif.'
+        : '<strong>Rekomendasi Audio Penyelaras:</strong> Putar sesi <em>Alpha Focus Flow (10–12 Hz)</em> selama 20 menit untuk menjaga momentum kerja mendalam.';
 
       const instantCard = document.getElementById('instantCalibrationCard');
       if (instantCard) {
         instantCard.innerHTML = `
           <div class="flex items-center justify-between border-b border-lontar-200 pb-3">
             <div>
-              <span class="text-[10px] font-bold uppercase tracking-wider text-sogan-600">Respons Kontekstual Seketika</span>
-              <h4 class="font-display text-lg font-extrabold text-lumut-900">Kalibrasi Batin &amp; Laku Penyeimbang</h4>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-sogan-600">Respons Kontekstual</span>
+              <h4 class="font-display text-base font-extrabold text-lumut-900">Kalibrasi Batin Seketika</h4>
             </div>
-            <span class="px-2.5 py-1 rounded-xl bg-lontar-200 text-lumut-900 text-xs font-bold">
-              ${MOOD_SCALES.find(m => m.id === saved.moodId)?.emoji || '🙂'} ${MOOD_SCALES.find(m => m.id === saved.moodId)?.label || 'Baik'}
+            <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold ${isLowMood ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900'}">
+              ${isLowMood ? 'Mode Pemulihan & Redam Stres' : 'Mode Momentum Optimal'}
             </span>
           </div>
-
-          <div class="p-3.5 rounded-2xl ${isUniversal ? 'bg-indigo-50/70 border-indigo-200' : 'bg-emerald-50/70 border-emerald-200'} border text-xs space-y-1.5">
-            <div class="font-extrabold text-lumut-900">${isUniversal ? '🧘 Jangkar Refleksi Universal:' : '📖 Jangkar Tadabbur Al-Qur\'an:'}</div>
-            <p class="text-stone-700 leading-relaxed">${anchorGuidance}</p>
+          <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-xs text-emerald-950 leading-relaxed">
+            ${spiritualAnchorText}
           </div>
-
           <div class="p-3 rounded-2xl bg-lontar-100 border border-lontar-300 text-xs text-lumut-900 flex items-start gap-2.5">
             <i data-lucide="headphones" class="w-4 h-4 text-sogan-600 shrink-0 mt-0.5"></i>
             <div>${audioRec}</div>
@@ -3294,9 +3394,9 @@
             `).join('')}
           </div>
 
-          <p class="text-xs text-stone-600 leading-relaxed bg-lontar-50 p-3 rounded-2xl border border-lontar-200">
-            <strong>Pola Terdeteksi:</strong> Pada hari-hari ketika <strong>${isUniversal ? 'Refleksi Hening' : 'Tilawah Al-Qur\'an'}</strong> terlaksana (${anchorDays} dari 7 hari terakhir), skor stabilitas emosi Anda cenderung bertahan di zona <em>Baik – Keren!</em> meski beban pekerjaan meningkat.
-          </p>
+          <div class="p-3 rounded-2xl bg-lontar-100 border border-lontar-300 text-xs text-stone-700 leading-relaxed">
+            <strong>Korelasi Siklus:</strong> Dalam 7 hari terakhir, konsistensi jangkar harian Anda tercatat <strong>${anchorDays} dari 7 hari</strong>. Pada hari dengan jangkar aktif, stabilitas emosi cenderung lebih terjaga saat menghadapi tekanan pekerjaan.
+          </div>
         `;
       }
     }
@@ -3306,10 +3406,14 @@
       const member = getActiveMember();
       const input = document.getElementById('newMonthlyGoalInput');
       if (!member || !input || !input.value.trim()) return;
-      member.monthlyGoals.unshift({ id: 'g_' + Date.now(), title: input.value.trim(), done: false });
+      member.monthlyGoals.unshift({
+        id: 'g_' + Date.now(),
+        title: input.value.trim(),
+        done: false
+      });
       input.value = '';
       saveState();
-      recordVipMemberActivity('Menambah Goal Bulanan VIP');
+      recordVipMemberActivity('Menambah Goal Bulanan');
       renderVipWorkspaceLists();
       showToast('Goal bulanan ditambahkan!');
     }
@@ -3317,7 +3421,7 @@
     function toggleMonthlyGoal(goalId) {
       const member = getActiveMember();
       if (!member) return;
-      const g = member.monthlyGoals.find(x => x.id === goalId);
+      const g = member.monthlyGoals.find(item => item.id === goalId);
       if (g) g.done = !g.done;
       saveState();
       renderVipWorkspaceLists();
@@ -3326,30 +3430,49 @@
     function addWeeklyMission(e) {
       e.preventDefault();
       const member = getActiveMember();
-      const titleIn = document.getElementById('newMissionTitleInput');
-      const dateIn = document.getElementById('newMissionDateInput');
-      if (!member || !titleIn || !titleIn.value.trim()) return;
+      const titleInput = document.getElementById('newMissionTitleInput');
+      const dateInput = document.getElementById('newMissionDateInput');
+      if (!member || !titleInput || !titleInput.value.trim()) return;
       member.weeklyMissions.unshift({
         id: 'ms_' + Date.now(),
-        title: titleIn.value.trim(),
-        dateStr: dateIn?.value || formatDateKey(selectedDate),
+        title: titleInput.value.trim(),
+        dateStr: dateInput?.value || formatDateKey(selectedDate),
         done: false,
         todos: []
       });
-      titleIn.value = '';
+      titleInput.value = '';
       saveState();
-      recordVipMemberActivity(`Menjadwal Misi Mingguan (${dateIn?.value || formatDateKey(selectedDate)})`);
+      recordVipMemberActivity('Menambah Aksi Misi Mingguan');
       renderVipWorkspaceLists();
       renderCalendarGrid();
+      showToast('Aksi misi mingguan dijadwalkan!');
+    }
+
+    function addTodoToMission(e, missionId) {
+      e.preventDefault();
+      const member = getActiveMember();
+      const input = document.getElementById(`todoInput_${missionId}`);
+      if (!member || !input || !input.value.trim()) return;
+      const ms = member.weeklyMissions.find(m => m.id === missionId);
+      if (ms) {
+        if (!Array.isArray(ms.todos)) ms.todos = [];
+        ms.todos.push({
+          id: 'td_' + Date.now(),
+          text: input.value.trim(),
+          done: false
+        });
+      }
+      input.value = '';
+      saveState();
+      renderVipWorkspaceLists();
       renderDateActionDrawer();
-      showToast('Misi mingguan dijadwalkan ke kalender!');
     }
 
     function toggleMissionTodo(missionId, todoId) {
       const member = getActiveMember();
       if (!member) return;
       const ms = member.weeklyMissions.find(m => m.id === missionId);
-      const td = ms && ms.todos.find(t => t.id === todoId);
+      const td = ms && (ms.todos || []).find(t => t.id === todoId);
       if (td) td.done = !td.done;
       saveState();
       renderVipWorkspaceLists();
@@ -3358,20 +3481,20 @@
 
     function addGeblakRecord(e) {
       e.preventDefault();
-      const nameIn = document.getElementById('newGeblakNameInput');
-      const dateIn = document.getElementById('newGeblakDateInput');
-      if (!nameIn || !nameIn.value.trim()) return;
-      appState.geblakRecords.push({
+      const nameInput = document.getElementById('newGeblakNameInput');
+      const dateInput = document.getElementById('newGeblakDateInput');
+      if (!nameInput || !nameInput.value.trim() || !dateInput?.value) return;
+      appState.geblakRecords.unshift({
         id: 'gb_' + Date.now(),
-        nama: nameIn.value.trim(),
-        wafatDateStr: dateIn?.value || '2025-12-12'
+        nama: nameInput.value.trim(),
+        wafatDateStr: dateInput.value
       });
-      nameIn.value = '';
+      nameInput.value = '';
       saveState();
+      recordVipMemberActivity('Menambah Catatan Hari Geblak Keluarga');
       renderVipWorkspaceLists();
-      renderCalendarGrid();
-      renderDateActionDrawer();
-      showToast('Catatan Hari Geblak keluarga disimpan & ditandai di kalender.');
+      renderAllCalendarViews();
+      showToast('Catatan Hari Geblak leluhur disimpan & disinkronkan ke kalender.');
     }
 
     function addVipNote(e) {
@@ -3386,34 +3509,39 @@
       });
       input.value = '';
       saveState();
+      recordVipMemberActivity('Menulis Note Refleksi Harian');
       renderVipWorkspaceLists();
       renderDateActionDrawer();
-      showToast('Catatan refleksi tersimpan pada tanggal terpilih.');
+      showToast('Note refleksi tersimpan!');
     }
 
     function renderVipWorkspaceLists() {
       const member = getActiveMember();
       if (!member) return;
 
+      const monthBadge = document.getElementById('vipGoalMonthBadge');
+      if (monthBadge) monthBadge.textContent = `${BULAN_MASEHI[viewMonth]} ${viewYear}`;
+
       const goalsList = document.getElementById('vipMonthlyGoalsList');
       if (goalsList) {
         goalsList.innerHTML = (member.monthlyGoals || []).map(g => `
-          <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-lontar-50 border border-lontar-200 text-xs cursor-pointer">
-            <input type="checkbox" ${g.done ? 'checked' : ''} onchange="toggleMonthlyGoal('${g.id}')" class="rounded text-lumut-800">
-            <span class="${g.done ? 'line-through text-stone-400' : 'font-semibold text-lumut-900'}">${escapeHtml(g.title)}</span>
+          <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-lontar-50 border border-lontar-200 text-xs cursor-pointer">
+            <input type="checkbox" ${g.done ? 'checked' : ''} onchange="toggleMonthlyGoal('${g.id}')" class="mt-0.5 rounded text-lumut-800">
+            <span class="${g.done ? 'line-through text-stone-400' : 'text-stone-800 font-semibold'}">${escapeHtml(g.title)}</span>
           </label>
         `).join('') || `<div class="text-xs text-stone-400">Belum ada goal bulanan.</div>`;
       }
 
+      const missionBadge = document.getElementById('vipMissionCountBadge');
+      if (missionBadge) missionBadge.textContent = `${(member.weeklyMissions || []).length} Misi`;
+
       const missionsList = document.getElementById('vipWeeklyMissionsList');
-      const countBadge = document.getElementById('vipMissionCountBadge');
-      if (countBadge) countBadge.textContent = `${(member.weeklyMissions || []).length} Misi`;
       if (missionsList) {
         missionsList.innerHTML = (member.weeklyMissions || []).map(ms => `
-          <div class="p-3 rounded-2xl bg-lontar-50 border border-lontar-200 space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-extrabold text-lumut-900">${escapeHtml(ms.title)}</span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white border border-lontar-300 text-stone-600">${ms.dateStr}</span>
+          <div class="p-3 rounded-2xl bg-lontar-50 border border-lontar-200 space-y-2 text-xs">
+            <div class="flex items-start justify-between gap-2">
+              <div class="font-extrabold text-lumut-900">🎯 ${escapeHtml(ms.title)}</div>
+              <span class="shrink-0 px-2 py-0.5 rounded-md bg-white border border-lontar-300 text-[10px] font-bold text-stone-600">${ms.dateStr}</span>
             </div>
             <div class="space-y-1 pl-1">
               ${(ms.todos || []).map(td => `
@@ -3423,35 +3551,294 @@
                 </label>
               `).join('')}
             </div>
+            <form onsubmit="addTodoToMission(event, '${ms.id}')" class="flex gap-1.5 pt-1">
+              <input type="text" id="todoInput_${ms.id}" placeholder="+ Tambah langkah to-do..." class="flex-1 px-2.5 py-1 rounded-lg bg-white border border-lontar-300 text-[11px]">
+              <button type="submit" class="px-2.5 py-1 rounded-lg bg-lumut-800 text-white text-[10px] font-bold">Tambah</button>
+            </form>
           </div>
-        `).join('') || `<div class="text-xs text-stone-400">Belum ada misi mingguan terjadwal.</div>`;
+        `).join('') || `<div class="text-xs text-stone-400">Belum ada aksi misi mingguan.</div>`;
       }
 
       const geblakList = document.getElementById('vipGeblakList');
       if (geblakList) {
         geblakList.innerHTML = (appState.geblakRecords || []).map(gb => {
-          const inf = getFullDateInfo(parseDateInput(gb.wafatDateStr));
+          const wInfo = getFullDateInfo(parseDateInput(gb.wafatDateStr));
           return `
-            <div class="p-2.5 rounded-xl bg-purple-50/70 border border-purple-200 flex items-center justify-between text-xs">
+            <div class="p-2.5 rounded-xl bg-purple-50/70 border border-purple-200 flex items-center justify-between gap-2 text-xs">
               <div>
-                <div class="font-extrabold text-purple-950">${escapeHtml(gb.nama)}</div>
-                <div class="text-[11px] text-purple-800">Wafat: ${inf.dina.name} ${inf.pasaran.name} (${gb.wafatDateStr})</div>
+                <div class="font-extrabold text-lumut-900">${escapeHtml(gb.nama)}</div>
+                <div class="text-[11px] text-purple-900">Geblak: ${wInfo.dina.name} ${wInfo.pasaran.name} (${gb.wafatDateStr})</div>
               </div>
-              <span class="px-2 py-0.5 rounded-md bg-purple-700 text-white text-[10px] font-bold">Aktif</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white text-purple-800 border border-purple-200">Aktif</span>
             </div>
           `;
-        }).join('');
+        }).join('') || `<div class="text-xs text-stone-400">Belum ada catatan hari geblak.</div>`;
       }
 
       const notesList = document.getElementById('vipNotesList');
       if (notesList) {
         notesList.innerHTML = (member.notes || []).map(nt => `
-          <div class="p-2.5 rounded-xl bg-lontar-50 border border-lontar-200 text-xs space-y-1">
+          <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200 text-xs space-y-1">
             <div class="text-[10px] font-bold text-sogan-700">${nt.dateStr}</div>
             <p class="text-stone-700 leading-relaxed">${escapeHtml(nt.text)}</p>
           </div>
         `).join('') || `<div class="text-xs text-stone-400">Belum ada catatan refleksi.</div>`;
       }
+    }
+
+    function getAiDailySynthesis(member, targetDate) {
+      const info = getFullDateInfo(targetDate);
+      const birthDate = parseDateInput(member.birthDateStr);
+      const bInfo = getFullDateInfo(birthDate);
+      const sig = evaluateDailySignals(info);
+      const key = formatDateKey(targetDate);
+      const checkin = (member.moodCheckins && member.moodCheckins[key]) || null;
+
+      let recentMoodAvg = 3.5;
+      let moodSamples = 0;
+      let moodSum = 0;
+      for (let i = 0; i < 7; i++) {
+        const k = formatDateKey(addDaysToDate(targetDate, -i));
+        const rec = member.moodCheckins && member.moodCheckins[k];
+        if (rec) {
+          const mObj = MOOD_SCALES.find(m => m.id === rec.moodId);
+          if (mObj) {
+            moodSum += mObj.score;
+            moodSamples++;
+          }
+        }
+      }
+      if (moodSamples > 0) recentMoodAvg = Number((moodSum / moodSamples).toFixed(1));
+
+      const neptuDelta = Math.abs(info.neptu - bInfo.neptu);
+      let resonanceScore = 80 - neptuDelta * 2;
+      if (sig.isBecik) resonanceScore += 14;
+      if (info.specials.length > 0) resonanceScore += 5;
+      sig.alerts.forEach(al => {
+        if (al.severity === 'warn' || al.severity === 'purple') resonanceScore -= 11;
+      });
+      if (checkin) {
+        const mObj = MOOD_SCALES.find(m => m.id === checkin.moodId);
+        if (mObj) resonanceScore += (mObj.score - 3) * 4;
+        if (checkin.anchorDone) resonanceScore += 4;
+      }
+      resonanceScore = Math.max(45, Math.min(98, resonanceScore));
+
+      const hasRisk = sig.alerts.some(a => a.severity === 'warn' || a.severity === 'purple');
+      const modeLabel = hasRisk
+        ? 'Mode Mitigasi & Pengendalian Risiko'
+        : sig.isBecik
+          ? 'Mode Eksekusi Momentum Puncak'
+          : 'Mode Konsolidasi Terukur';
+
+      const hourlyBlocks = hasRisk
+        ? [
+            { slot: 'Pagi (06.00 – 11.00)', focus: 'Kalibrasi Batin & Audit Internal', desc: 'Selesaikan jangkar harian lebih awal, cek ulang dokumen/jadwal, tunda keputusan bernilai besar.' },
+            { slot: 'Siang (11.00 – 15.00)', focus: 'Kerja Balik Layar & Operasional', desc: 'Fokus pada perapihan sistem, arsip, atau koordinasi singkat berbasis data tertulis.' },
+            { slot: 'Sore–Malam (15.00 – 21.00)', focus: 'Pemulihan & Refleksi Sumeleh', desc: 'Kurangi mobilitas jauh; evaluasi catatan harian dan istirahat 30 menit lebih awal.' }
+          ]
+        : [
+            { slot: 'Pagi (06.00 – 11.00)', focus: 'Jendela Keputusan & Inisiatif Utama', desc: 'Manfaatkan kejernihan energi pagi untuk negosiasi strategis, presentasi, atau penulisan proposal.' },
+            { slot: 'Siang (11.00 – 15.00)', focus: 'Kolaborasi & Eksekusi Misi', desc: 'Sinkronkan target dengan tim/keluarga selaras dengan karakter ' + bInfo.paarasan.name + '.' },
+            { slot: 'Sore–Malam (15.00 – 21.00)', focus: 'Kunci Hasil & Syukur Harian', desc: 'Catat capaian hari ini di jurnal VIP dan siapkan 1 prioritas utama untuk esok hari.' }
+          ];
+
+      const aiNarrative = member.fokus === 'bisnis'
+        ? `Sintesis AI memadukan weton kelahiran Anda (<strong>${bInfo.dina.name} ${bInfo.pasaran.name}</strong>, Neptu ${bInfo.neptu}) dengan ritme hari ini (<strong>${info.dina.name} ${info.pasaran.name}</strong>, Mangsa ${info.mangsa.nama.split(' ')[0]}). ${hasRisk ? 'Karena terdapat sinyal kewaspadaan siklus, AI menyarankan menunda komitmen finansial berisiko tinggi dan memprioritaskan kontrol kas.' : 'Energi hari ini mendukung langkah proaktif untuk negosiasi, penguatan relasi klien, dan eksekusi target bisnis.'}`
+        : `Sintesis AI memadukan karakter alami Anda (<strong>${bInfo.paarasan.name}</strong>) dengan suasana Mangsa <strong>${info.mangsa.nama.split(' ')[0]}</strong>. ${hasRisk ? 'Hari ini ideal untuk menjaga ketenangan komunikasi keluarga dan membatasi agenda perjalanan padat.' : 'Momentum sangat baik untuk mempererat harmoni keluarga, musyawarah rencana masa depan, dan menjaga rutinitas sehat.'}`;
+
+      return {
+        info,
+        bInfo,
+        resonanceScore,
+        recentMoodAvg,
+        modeLabel,
+        hasRisk,
+        hourlyBlocks,
+        aiNarrative,
+        alerts: sig.alerts
+      };
+    }
+
+    function getAiYearlyProjection(member, targetYear) {
+      const birthDate = parseDateInput(member.birthDateStr);
+      const bInfo = getFullDateInfo(birthDate);
+      const months = [];
+
+      for (let m = 0; m < 12; m++) {
+        const lastDay = new Date(targetYear, m + 1, 0).getDate();
+        let optimalCount = 0;
+        let riskCount = 0;
+        const mangsaSet = new Set();
+
+        for (let d = 1; d <= lastDay; d++) {
+          const dt = new Date(targetYear, m, d);
+          const inf = getFullDateInfo(dt);
+          const sig = evaluateDailySignals(inf);
+          mangsaSet.add(inf.mangsa.nama.split(' ')[0]);
+          if (sig.isBecik || inf.specials.length > 0) optimalCount++;
+          if (sig.alerts.some(a => a.severity === 'warn' || a.severity === 'purple')) riskCount++;
+        }
+
+        const score = Math.max(52, Math.min(97, 76 + optimalCount * 3 - riskCount * 2));
+        let phase = 'Stabil & Konsolidasi';
+        let badgeCls = 'bg-emerald-100 text-emerald-900';
+        if (riskCount >= 6) {
+          phase = 'Waspada & Mitigasi';
+          badgeCls = 'bg-amber-100 text-amber-900';
+        } else if (optimalCount >= 4 && riskCount <= 4) {
+          phase = 'Ekspansi & Momentum';
+          badgeCls = 'bg-sky-100 text-sky-900';
+        }
+
+        const strategy = member.fokus === 'bisnis'
+          ? (riskCount >= 6
+              ? 'Perketat audit kas, hindari utang ekspansi baru, fokus retensi pelanggan.'
+              : optimalCount >= 4
+                ? 'Momentum kuat untuk peluncuran produk, kerja sama strategis, dan akselerasi omzet.'
+                : 'Optimalkan efisiensi operasional, SOP tim, dan penyelesaian target bertahap.')
+          : (riskCount >= 6
+              ? 'Prioritaskan kesehatan fisik, dana darurat keluarga, dan kurangi perjalanan jauh.'
+              : optimalCount >= 4
+                ? 'Waktu kondusif untuk agenda besar keluarga, silaturahmi, dan perencanaan aset.'
+                : 'Jaga ritme komunikasi harian dan konsistensi jangkar batin keluarga.');
+
+        months.push({
+          monthIdx: m,
+          monthName: BULAN_MASEHI[m],
+          optimalCount,
+          riskCount,
+          score,
+          phase,
+          badgeCls,
+          mangsaLabel: Array.from(mangsaSet).join('–'),
+          strategy
+        });
+      }
+
+      const bestMonth = [...months].sort((a, b) => b.score - a.score)[0];
+      const cautionMonth = [...months].sort((a, b) => a.score - b.score)[0];
+
+      return { bInfo, targetYear, months, bestMonth, cautionMonth };
+    }
+
+    function getMonthlyWeeklyForecast(member, targetYear, targetMonth) {
+      const lastDay = new Date(targetYear, targetMonth + 1, 0).getDate();
+      const weeks = [];
+      let currentWeek = {
+        weekNum: 1,
+        startDay: 1,
+        endDay: 1,
+        optimalDays: [],
+        riskDays: [],
+        mangsaNames: new Set(),
+        score: 82
+      };
+
+      for (let d = 1; d <= lastDay; d++) {
+        const dt = new Date(targetYear, targetMonth, d);
+        const info = getFullDateInfo(dt);
+        const sig = evaluateDailySignals(info);
+        currentWeek.endDay = d;
+        currentWeek.mangsaNames.add(info.mangsa.nama.split(' ')[0]);
+
+        if (sig.isBecik || info.specials.length > 0) {
+          currentWeek.optimalDays.push({
+            day: d,
+            weton: `${info.dina.name} ${info.pasaran.name}`,
+            reason: sig.isBecik ? 'Weton Pribadi (Selaras)' : info.specials[0]
+          });
+          currentWeek.score += 6;
+        }
+
+        sig.alerts.forEach(al => {
+          if (al.severity === 'warn' || al.severity === 'purple') {
+            currentWeek.riskDays.push({
+              day: d,
+              weton: `${info.dina.name} ${info.pasaran.name}`,
+              title: al.title
+            });
+            currentWeek.score -= 7;
+          }
+        });
+
+        // Pecah pekan setiap hari Minggu (akhir pekan) atau akhir bulan
+        if (dt.getDay() === 0 || d === lastDay) {
+          currentWeek.score = Math.max(48, Math.min(98, currentWeek.score));
+          const mangsaLabel = Array.from(currentWeek.mangsaNames).join(' → ');
+          let statusLabel = 'Seimbang & Terkendali';
+          let badgeClass = 'bg-emerald-100 text-emerald-900';
+          if (currentWeek.riskDays.length >= 2) {
+            statusLabel = 'Waspada Tinggi (Perketat Kontrol)';
+            badgeClass = 'bg-amber-100 text-amber-900';
+          } else if (currentWeek.optimalDays.length >= 1 && currentWeek.riskDays.length === 0) {
+            statusLabel = 'Momentum Eksekusi Optimal';
+            badgeClass = 'bg-sky-100 text-sky-900';
+          }
+
+          const focusAdvice = member.fokus === 'bisnis'
+            ? (currentWeek.riskDays.length >= 2
+                ? 'Tahan ekspansi/kontrak berisiko tinggi; fokus pada audit kas, SOP internal, dan tindak lanjut klien lama.'
+                : 'Gunakan jendela momentum pekan ini untuk negosiasi utama, penawaran kerja sama, atau peluncuran program.')
+            : (currentWeek.riskDays.length >= 2
+                ? 'Kurangi jadwal perjalanan jauh yang melelahkan; utamakan komunikasi keluarga dan istirahat cukup.'
+                : 'Pekan kondusif untuk menyelaraskan agenda keluarga, silaturahmi, dan penataan anggaran rumah tangga.');
+
+          weeks.push({
+            ...currentWeek,
+            mangsaLabel,
+            statusLabel,
+            badgeClass,
+            focusAdvice
+          });
+
+          currentWeek = {
+            weekNum: weeks.length + 1,
+            startDay: d + 1,
+            endDay: d + 1,
+            optimalDays: [],
+            riskDays: [],
+            mangsaNames: new Set(),
+            score: 82
+          };
+        }
+      }
+      return weeks;
+    }
+
+    function scheduleWeeklyForecastMission(weekNum, startDay, focusText) {
+      const member = getActiveMember();
+      if (!member) return;
+      const dateStr = formatDateKey(new Date(viewYear, viewMonth, startDay));
+      member.weeklyMissions.unshift({
+        id: 'ms_' + Date.now(),
+        title: `Strategi Pekan ${weekNum} (${BULAN_MASEHI[viewMonth]}): ${focusText.slice(0, 58)}...`,
+        dateStr,
+        done: false,
+        todos: [
+          { id: 'td_' + Date.now() + '1', text: 'Tinjau tanggal momentum & tanggal Was pekan ini di kalender', done: false },
+          { id: 'td_' + Date.now() + '2', text: 'Terapkan Laku Penyeimbang sebelum agenda penting', done: false }
+        ]
+      });
+      saveState();
+      recordVipMemberActivity(`Menjadwal Proyeksi Pekan ${weekNum} (${BULAN_MASEHI[viewMonth]})`);
+      renderVipWorkspaceLists();
+      renderCalendarGrid();
+      showToast(`Rencana mitigasi Pekan ${weekNum} dijadwalkan ke kalender (${dateStr})!`);
+    }
+
+    function copyAiProjectionSummary() {
+      const member = getActiveMember();
+      if (!member) return;
+      const daily = getAiDailySynthesis(member, selectedDate);
+      const text = [
+        `Proyeksi AI Pawukon & Kalpa — ${member.nama}`,
+        `Weton Kelahiran: ${daily.bInfo.dina.name} ${daily.bInfo.pasaran.name} (Neptu ${daily.bInfo.neptu})`,
+        `Tanggal Analisis: ${daily.info.dina.name} ${daily.info.pasaran.name}, ${daily.info.day} ${BULAN_MASEHI[daily.info.month - 1]} ${daily.info.year}`,
+        `Indeks Resonansi AI: ${daily.resonanceScore}% (${daily.modeLabel})`,
+        `Fokus Strategis: ${daily.hourlyBlocks[0].focus} — ${daily.hourlyBlocks[0].desc}`
+      ].join('\n');
+      copyTextSafe(text, 'Ringkasan Proyeksi AI berhasil disalin!');
     }
 
     function renderVipBlueprintReport() {
@@ -3462,17 +3849,172 @@
       const birthDate = parseDateInput(member.birthDateStr);
       const bInfo = getFullDateInfo(birthDate);
       const wasDays = getPersonalWasDays(birthDate);
+      const dailyAi = getAiDailySynthesis(member, selectedDate);
+      const weeklyForecasts = getMonthlyWeeklyForecast(member, viewYear, viewMonth);
+      const yearlyAi = getAiYearlyProjection(member, viewYear);
+
+      let horizonHtml = '';
+      if (aiProjectionHorizon === 'harian') {
+        horizonHtml = `
+          <div class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+              <div class="p-3 rounded-2xl bg-white border border-lontar-200">
+                <span class="text-[10px] font-bold uppercase text-stone-400">Resonansi Hari Ini</span>
+                <div class="font-display text-xl font-extrabold text-lumut-900 mt-0.5">${dailyAi.resonanceScore}%</div>
+                <div class="text-[10px] font-semibold text-sogan-700">${dailyAi.info.dina.name} ${dailyAi.info.pasaran.name}</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-white border border-lontar-200">
+                <span class="text-[10px] font-bold uppercase text-stone-400">Rata-rata Batin 7 Hr</span>
+                <div class="font-display text-xl font-extrabold text-emerald-700 mt-0.5">${dailyAi.recentMoodAvg} / 5.0</div>
+                <div class="text-[10px] font-semibold text-stone-500">Kalibrasi Rasa Dina Iki</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-white border border-lontar-200">
+                <span class="text-[10px] font-bold uppercase text-stone-400">Mode Strategi AI</span>
+                <div class="font-display text-xs font-extrabold text-lumut-900 mt-1">${dailyAi.modeLabel}</div>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-white border border-lontar-200 text-xs text-stone-700 leading-relaxed">
+              ${dailyAi.aiNarrative}
+            </div>
+
+            <div class="space-y-2">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-sogan-700">Rekomendasi Alokasi Waktu Harian AI:</div>
+              ${dailyAi.hourlyBlocks.map(bl => `
+                <div class="p-3 rounded-2xl bg-white border border-lontar-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                  <div>
+                    <div class="font-extrabold text-lumut-900">${bl.slot} • <span class="text-sogan-700">${bl.focus}</span></div>
+                    <p class="text-[11px] text-stone-600 mt-0.5">${bl.desc}</p>
+                  </div>
+                  <button type="button" onclick="addProtocolActionToTodo('${escapeHtml(bl.focus + ': ' + bl.desc).replace(/'/g, "\\'")}')" class="shrink-0 px-2.5 py-1 rounded-lg bg-lumut-800 hover:bg-lumut-700 text-white text-[10px] font-bold">
+                    + To-Do
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (aiProjectionHorizon === 'tahunan') {
+        horizonHtml = `
+          <div class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div class="p-3 rounded-2xl bg-emerald-50/80 border border-emerald-200">
+                <span class="text-[10px] font-extrabold uppercase text-emerald-800">Puncak Momentum Tahunan (${yearlyAi.targetYear})</span>
+                <div class="font-display text-base font-extrabold text-lumut-900 mt-0.5">${yearlyAi.bestMonth.monthName} (Indeks ${yearlyAi.bestMonth.score}%)</div>
+                <div class="text-[11px] text-emerald-950 mt-0.5">${yearlyAi.bestMonth.strategy}</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-amber-50/80 border border-amber-200">
+                <span class="text-[10px] font-extrabold uppercase text-amber-800">Bulan Wajib Mitigasi Risiko</span>
+                <div class="font-display text-base font-extrabold text-lumut-900 mt-0.5">${yearlyAi.cautionMonth.monthName} (Indeks ${yearlyAi.cautionMonth.score}%)</div>
+                <div class="text-[11px] text-amber-950 mt-0.5">${yearlyAi.cautionMonth.strategy}</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-80 overflow-y-auto pr-1">
+              ${yearlyAi.months.map(mo => `
+                <div class="p-3 rounded-2xl bg-white border ${mo.monthIdx === viewMonth ? 'border-sogan-600 ring-1 ring-sogan-600' : 'border-lontar-200'} space-y-1.5 text-xs">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="font-display font-extrabold text-lumut-900">${mo.monthName} ${yearlyAi.targetYear}</span>
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${mo.badgeCls}">${mo.score}%</span>
+                  </div>
+                  <div class="text-[10px] font-semibold text-stone-500">Mangsa ${mo.mangsaLabel} • ${mo.optimalCount} Momentum / ${mo.riskCount} Waspada</div>
+                  <p class="text-[11px] text-stone-700 leading-snug">${mo.strategy}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else {
+        horizonHtml = `
+          <div class="space-y-2.5">
+            ${weeklyForecasts.map(wk => `
+              <div class="p-3.5 rounded-2xl bg-white border border-lontar-200 space-y-2 text-xs shadow-2xs">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-lg bg-lumut-800 text-white font-extrabold text-[11px]">Pekan ${wk.weekNum} (${wk.startDay}–${wk.endDay} ${BULAN_MASEHI[viewMonth].slice(0, 3)})</span>
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${wk.badgeClass}">${wk.statusLabel}</span>
+                  </div>
+                  <span class="text-[11px] font-extrabold text-lumut-900">Indeks Kondusif: ${wk.score}%</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
+                  <div class="p-2 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                    <div class="text-[10px] font-extrabold text-emerald-900">Jendela Momentum Optimal:</div>
+                    <div class="text-[11px] text-emerald-950 mt-0.5">
+                      ${wk.optimalDays.length > 0
+                        ? wk.optimalDays.map(o => `Tgl ${o.day} (${o.weton} — ${o.reason})`).join('; ')
+                        : 'Ritme stabil; cocok untuk eksekusi bertahap & tindak lanjut rutin.'}
+                    </div>
+                  </div>
+                  <div class="p-2 rounded-xl bg-amber-50/70 border border-amber-200">
+                    <div class="text-[10px] font-extrabold text-amber-900">Titik Kendala / Waspada (Was &amp; Siklus):</div>
+                    <div class="text-[11px] text-amber-950 mt-0.5">
+                      ${wk.riskDays.length > 0
+                        ? wk.riskDays.map(r => `Tgl ${r.day} (${r.weton}: ${r.title})`).join('; ')
+                        : 'Minim benturan siklus pribadi/wuku pada pekan ini.'}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1 border-t border-lontar-100">
+                  <p class="text-[11px] text-stone-700 leading-relaxed"><strong>Arahan Strategi (Mangsa ${wk.mangsaLabel}):</strong> ${wk.focusAdvice}</p>
+                  <button type="button" onclick="scheduleWeeklyForecastMission(${wk.weekNum}, ${wk.startDay}, '${escapeHtml(wk.focusAdvice).replace(/'/g, "\\'")}')" class="shrink-0 px-2.5 py-1 rounded-lg bg-lontar-200 hover:bg-sogan-600 hover:text-white text-lumut-900 text-[10px] font-bold transition">
+                    + Jadwalkan Misi
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
 
       container.innerHTML = `
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-lontar-200 pb-4">
           <div>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-sogan-600">Cetak Biru Profil Kelahiran &amp; Strategi</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-sogan-600">Cetak Biru Profil Kelahiran &amp; Proyeksi AI</span>
             <h4 class="font-display text-xl sm:text-2xl font-extrabold text-lumut-900 mt-0.5">${escapeHtml(member.nama)} — ${bInfo.dina.name} ${bInfo.pasaran.name}</h4>
             <p class="text-xs text-stone-500 mt-0.5">Neptu ${bInfo.neptu} • Wuku ${bInfo.wuku} • ${bInfo.paarasan.name} • Peran: ${escapeHtml(member.relasi)}</p>
           </div>
-          <span class="px-3 py-1.5 rounded-xl bg-lumut-800 text-amber-300 text-xs font-extrabold shrink-0">
-            Fokus: ${escapeHtml(member.fokus).toUpperCase()}
-          </span>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="copyAiProjectionSummary()" class="px-3 py-1.5 rounded-xl bg-lontar-200 hover:bg-lontar-300 text-lumut-900 text-xs font-bold transition flex items-center gap-1">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>Salin AI</span>
+            </button>
+            <span class="px-3 py-1.5 rounded-xl bg-lumut-800 text-amber-300 text-xs font-extrabold">
+              Fokus: ${escapeHtml(member.fokus).toUpperCase()}
+            </span>
+          </div>
+        </div>
+
+        <!-- PROYEKSI AI MULTI-HORIZON (HARIAN, PEKANAN, TAHUNAN) -->
+        <div class="p-4 rounded-2xl bg-lontar-50 border border-sogan-600/40 space-y-3.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-sogan-700 inline-flex items-center gap-1">
+                <i data-lucide="cpu" class="w-3 h-3"></i> Mesin Proyeksi AI &amp; Manajemen Risiko
+              </span>
+              <h5 class="font-display text-base font-extrabold text-lumut-900">Peta Produktivitas &amp; Kendala: ${BULAN_MASEHI[viewMonth]} ${viewYear}</h5>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="changeMonth(-1); renderVipBlueprintReport();" class="px-2.5 py-1 rounded-lg bg-white border border-lontar-300 text-xs font-bold text-lumut-900 hover:bg-lontar-200">&larr; Bln Lalu</button>
+              <button type="button" onclick="changeMonth(1); renderVipBlueprintReport();" class="px-2.5 py-1 rounded-lg bg-white border border-lontar-300 text-xs font-bold text-lumut-900 hover:bg-lontar-200">Bln Depan &rarr;</button>
+            </div>
+          </div>
+
+          <!-- Switcher Horizon Proyeksi AI -->
+          <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-lontar-200 border border-lontar-300">
+            <button type="button" onclick="setAiProjectionHorizon('harian')" class="py-1.5 px-2.5 rounded-xl text-xs font-bold transition ${aiProjectionHorizon === 'harian' ? 'bg-lumut-800 text-white shadow-2xs' : 'text-stone-700 hover:text-lumut-900'}">
+              Proyeksi Harian AI
+            </button>
+            <button type="button" onclick="setAiProjectionHorizon('mingguan')" class="py-1.5 px-2.5 rounded-xl text-xs font-bold transition ${aiProjectionHorizon === 'mingguan' ? 'bg-lumut-800 text-white shadow-2xs' : 'text-stone-700 hover:text-lumut-900'}">
+              Peta Pekanan (${BULAN_MASEHI[viewMonth].slice(0, 3)})
+            </button>
+            <button type="button" onclick="setAiProjectionHorizon('tahunan')" class="py-1.5 px-2.5 rounded-xl text-xs font-bold transition ${aiProjectionHorizon === 'tahunan' ? 'bg-lumut-800 text-white shadow-2xs' : 'text-stone-700 hover:text-lumut-900'}">
+              Proyeksi Tahunan (${viewYear})
+            </button>
+          </div>
+
+          ${horizonHtml}
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
@@ -3509,10 +4051,24 @@
       const member = getActiveMember();
       if (!member) return;
 
+      const quota = getMemberProfileQuotaInfo();
+      const addMemberLabel = document.getElementById('btnOpenAddMemberLabel');
+      const addMemberBtn = document.getElementById('btnOpenAddMemberVip');
+      if (addMemberLabel && addMemberBtn) {
+        addMemberLabel.textContent = quota.isFull
+          ? `Kuota Profil Penuh (${quota.used}/${quota.max})`
+          : `+ Tambah Profil (${quota.used}/${quota.max})`;
+        addMemberBtn.className = quota.isFull
+          ? 'shrink-0 px-4 py-2.5 rounded-2xl bg-lumut-900/90 hover:bg-lumut-700 text-amber-300 border border-amber-400/40 text-xs sm:text-sm font-bold shadow-md transition flex items-center justify-center gap-2 active:scale-95'
+          : 'shrink-0 px-4 py-2.5 rounded-2xl bg-sogan-600 hover:bg-sogan-500 text-white text-xs sm:text-sm font-bold shadow-md transition flex items-center justify-center gap-2 active:scale-95';
+      }
+
       const planBadge = document.getElementById('vipPlanStatusBadge');
       if (planBadge) {
-        const isLifetime = appState.vipAccount && appState.vipAccount.planType === 'sekali_bayar';
-        planBadge.textContent = isLifetime ? 'Paket: Sekali Bayar (Lifetime)' : 'Paket: Bulanan Aktif';
+        const isLifetime = quota.isLifetime;
+        planBadge.textContent = isLifetime
+          ? `Paket: Lifetime (${quota.used}/${quota.max} Profil)`
+          : `Paket: Bulanan (${quota.used}/${quota.max} Profil)`;
         planBadge.className = isLifetime
           ? 'px-2.5 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-[11px] font-extrabold'
           : 'px-2.5 py-1 rounded-xl bg-amber-400/20 text-amber-300 border border-amber-400/40 text-[11px] font-extrabold';
@@ -3520,13 +4076,17 @@
 
       const pillsContainer = document.getElementById('vipMemberPills');
       if (pillsContainer) {
-        pillsContainer.innerHTML = appState.members.map(m => {
+        pillsContainer.innerHTML = appState.members.map((m, idx) => {
           const isAct = m.id === member.id;
+          const canDelete = idx > 0 && appState.members.length > 1;
           return `
-            <button type="button" onclick="switchActiveMember('${m.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${isAct ? 'bg-amber-400 text-lumut-900 shadow-xs' : 'bg-lumut-900/70 text-lontar-200 hover:bg-lumut-700 border border-lumut-700'}">
-              <span>${escapeHtml(m.nama)}</span>
-              <span class="text-[10px] opacity-80">(${escapeHtml(m.relasi)})</span>
-            </button>
+            <div class="inline-flex items-center rounded-xl overflow-hidden border ${isAct ? 'bg-amber-400 text-lumut-900 border-amber-300 shadow-xs' : 'bg-lumut-900/70 text-lontar-200 border-lumut-700'}">
+              <button type="button" onclick="switchActiveMember('${m.id}')" class="px-3 py-2 text-xs font-bold transition flex items-center gap-1.5 ${isAct ? '' : 'hover:bg-lumut-700'}">
+                <span>${escapeHtml(m.nama)}</span>
+                <span class="text-[10px] opacity-80">(${idx === 0 ? 'Utama' : escapeHtml(m.relasi)})</span>
+              </button>
+              ${canDelete ? `<button type="button" onclick="deleteSecondaryMemberProfile('${m.id}')" title="Hapus profil pendamping untuk membebaskan kuota" class="px-2 py-2 text-[11px] font-extrabold opacity-75 hover:opacity-100 hover:bg-rose-600 hover:text-white transition">&times;</button>` : ''}
+            </div>
           `;
         }).join('');
       }
@@ -3568,14 +4128,165 @@
       renderInstantCalibrationAndWeeklyInsight();
       renderVipWorkspaceLists();
       renderVipBlueprintReport();
+      applyVipPanelLayout();
       if (window.lucide) lucide.createIcons();
     }
 
     /**
-     * 11. MODAL HANDLERS (ADD MEMBER, KAMUS, FAQ, VAPID, FEEDBACK, HIDDEN ADMIN)
+     * 11. MODAL HANDLERS (ADD MEMBER + KUOTA PAKET, KAMUS, FAQ, VAPID, FEEDBACK, HIDDEN ADMIN)
      */
+    function getMemberProfileQuotaInfo() {
+      const isLifetime = Boolean(appState && appState.vipAccount && appState.vipAccount.planType === 'sekali_bayar');
+      const max = isLifetime ? 5 : 2;
+      const used = Array.isArray(appState?.members) ? appState.members.length : 1;
+      return {
+        isLifetime,
+        planName: isLifetime ? 'Sekali Bayar / Lifetime' : 'Bulanan',
+        max,
+        used,
+        remaining: Math.max(0, max - used),
+        isFull: used >= max
+      };
+    }
+
+    function deleteSecondaryMemberProfile(memberId) {
+      if (!Array.isArray(appState.members) || appState.members.length <= 1) return;
+      const idx = appState.members.findIndex(m => m.id === memberId);
+      if (idx <= 0) {
+        showToast('Profil utama pemilik akun tidak dapat dihapus.');
+        return;
+      }
+      const removed = appState.members[idx];
+      appState.members.splice(idx, 1);
+      if (appState.activeMemberId === memberId) {
+        appState.activeMemberId = appState.members[0].id;
+      }
+      saveState();
+      renderVipDashboard();
+      renderAllCalendarViews();
+      showToast(`Profil ${removed.nama} dihapus. Kuota profil tersedia kembali.`);
+    }
+
+    function upgradeActiveAccountToLifetime() {
+      const todayKey = formatDateKey(TODAY_DATE);
+      if (!appState.vipAccount) {
+        const primary = appState.members[0];
+        appState.vipAccount = {
+          id: 'acc_' + Date.now(),
+          nama: primary ? primary.nama : 'Member VIP',
+          email: 'member@pawukon.id',
+          pin: '1234',
+          birthDateStr: primary ? primary.birthDateStr : '1990-08-14',
+          anchorMode: primary ? primary.anchorMode : 'tilawah',
+          planType: 'sekali_bayar',
+          planLabel: 'Sekali Bayar / Lifetime (Rp 149.000)',
+          amount: 149000,
+          paymentStatus: 'Lunas',
+          registeredAt: todayKey,
+          lastActiveAt: todayKey,
+          activityCount: 1,
+          lastActivityNote: 'Upgrade ke Paket Lifetime (Kuota 5 Profil)'
+        };
+      } else {
+        appState.vipAccount.planType = 'sekali_bayar';
+        appState.vipAccount.planLabel = 'Sekali Bayar / Lifetime (Rp 149.000)';
+        appState.vipAccount.amount = 149000;
+        appState.vipAccount.lastActiveAt = todayKey;
+        appState.vipAccount.lastActivityNote = 'Upgrade ke Paket Lifetime (Kuota 5 Profil)';
+      }
+
+      const adminData = getAdminData();
+      if (Array.isArray(adminData.vipMembersRegistry)) {
+        const regIdx = adminData.vipMembersRegistry.findIndex(u => u.email.toLowerCase() === appState.vipAccount.email.toLowerCase());
+        if (regIdx >= 0) {
+          adminData.vipMembersRegistry[regIdx] = { ...adminData.vipMembersRegistry[regIdx], ...appState.vipAccount };
+        } else {
+          adminData.vipMembersRegistry.unshift(appState.vipAccount);
+        }
+        saveAdminData(adminData);
+      }
+
+      appState.hasSinergiUnlock = true;
+      saveState();
+      openAddMemberModal();
+      renderVipDashboard();
+      if (window.lucide) lucide.createIcons();
+      showToast('Upgrade berhasil! Kuota profil meningkat menjadi maksimal 5 profil.');
+    }
+
     function openAddMemberModal() {
+      const quota = getMemberProfileQuotaInfo();
+      const subEl = document.getElementById('memberQuotaModalSubtitle');
+      const noticeEl = document.getElementById('memberQuotaLimitNotice');
+      const limitDescEl = document.getElementById('memberQuotaLimitDesc');
+      const upgradeBtnEl = document.getElementById('btnUpgradeQuotaLifetime');
+      const formEl = document.getElementById('addMemberFormBody');
+
+      if (subEl) {
+        subEl.textContent = `Kuota Profil Paket ${quota.planName}: ${quota.used} / ${quota.max} Terpakai`;
+      }
+
+      if (quota.isFull) {
+        noticeEl?.classList.remove('hidden');
+        formEl?.classList.add('hidden');
+        if (limitDescEl) {
+          limitDescEl.textContent = quota.isLifetime
+            ? 'Paket Sekali Bayar / Lifetime telah mencapai batas maksimal 5 profil (1 Utama + 4 Anggota Keluarga/Partner). Hapus salah satu profil pendamping jika ingin mengganti.'
+            : 'Paket Bulanan dibatasi maksimal 2 profil (1 Utama + 1 Pendamping). Upgrade ke Paket Sekali Bayar (Lifetime) untuk membuka hingga 5 profil keluarga.';
+        }
+        if (upgradeBtnEl) {
+          if (quota.isLifetime) upgradeBtnEl.classList.add('hidden');
+          else upgradeBtnEl.classList.remove('hidden');
+        }
+      } else {
+        noticeEl?.classList.add('hidden');
+        formEl?.classList.remove('hidden');
+      }
+
       document.getElementById('addMemberModal')?.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeAddMemberModal() {
+      document.getElementById('addMemberModal')?.classList.add('hidden');
+    }
+    function submitNewMemberProfile(e) {
+      e.preventDefault();
+      const quota = getMemberProfileQuotaInfo();
+      if (quota.isFull) {
+        openAddMemberModal();
+        showToast(`Kuota maksimal ${quota.max} profil untuk paket ${quota.planName} sudah tercapai.`);
+        return;
+      }
+
+      const nama = document.getElementById('memberModalNama')?.value.trim();
+      const relasi = document.getElementById('memberModalRelasi')?.value || 'Pasangan';
+      const birthDateStr = document.getElementById('memberModalBirth')?.value || '1993-05-12';
+      const anchorMode = document.getElementById('memberModalAnchorMode')?.value || 'tilawah';
+      const fokus = document.getElementById('memberModalFokus')?.value || 'bisnis';
+      if (!nama) return;
+
+      const newMember = {
+        id: 'm_' + Date.now(),
+        nama,
+        relasi,
+        birthDateStr,
+        anchorMode,
+        fokus,
+        moodCheckins: {},
+        monthlyGoals: [],
+        weeklyMissions: [],
+        notes: []
+      };
+      appState.members.push(newMember);
+      appState.activeMemberId = newMember.id;
+      appState.isVipLoggedIn = true;
+      saveState();
+      recordVipMemberActivity(`Menambah Profil ${nama} (${appState.members.length}/${quota.max})`);
+
+      closeAddMemberModal();
+      renderVipDashboard();
+      renderAllCalendarViews();
+      showToast(`Profil ${nama} ditambahkan (${appState.members.length}/${quota.max} kuota terpakai)!`);
     }
     function closeAddMemberModal() {
       document.getElementById('addMemberModal')?.classList.add('hidden');
@@ -3804,6 +4515,7 @@
       const bulananCount = vipUsers.filter(u => u.planType === 'bulanan').length;
       const sekaliBayarCount = vipUsers.filter(u => u.planType === 'sekali_bayar').length;
       const totalRevenue = vipUsers.reduce((acc, u) => acc + (Number(u.amount) || 0), 0);
+      const vipLayout = getVipPanelLayout();
 
       const filteredFb = data.feedbacks.filter(f => {
         if (adminFeedbackFilter === 'new') return f.status === 'new';
@@ -3837,6 +4549,44 @@
           <div class="p-4 rounded-2xl bg-white border border-lontar-300">
             <div class="text-[11px] font-bold text-stone-500">Akumulasi Transaksi VIP</div>
             <div class="font-display text-lg font-extrabold text-emerald-700 mt-1">Rp ${totalRevenue.toLocaleString('id-ID')}</div>
+          </div>
+        </div>
+
+        <!-- KUSTOMISASI URUTAN PANEL DASBOR VIP -->
+        <div class="p-4 rounded-2xl bg-white border border-lontar-300 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-extrabold text-lumut-900">Tata Letak Panel Dasbor Member VIP</div>
+              <div class="text-[11px] text-stone-500">Atur urutan kemunculan bagian dan kartu pada halaman Member VIP.</div>
+            </div>
+            <button type="button" onclick="resetVipPanelLayout()" class="px-2.5 py-1 rounded-lg bg-lontar-200 hover:bg-lontar-300 text-lumut-900 text-[11px] font-bold">
+              Reset Default
+            </button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${Object.keys(VIP_PANEL_GROUPS).map(groupKey => {
+              const grp = VIP_PANEL_GROUPS[groupKey];
+              const order = vipLayout[groupKey] || [];
+              return `
+                <div class="p-3 rounded-xl bg-lontar-50 border border-lontar-200 space-y-2">
+                  <div class="text-[11px] font-extrabold text-sogan-700">${grp.label}</div>
+                  <div class="space-y-1.5">
+                    ${order.map((itemKey, idx) => {
+                      const meta = grp.items.find(i => i.key === itemKey);
+                      return `
+                        <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white border border-lontar-200 text-xs">
+                          <span class="font-semibold text-lumut-900">${idx + 1}. ${meta ? meta.label : itemKey}</span>
+                          <div class="flex items-center gap-1">
+                            <button type="button" onclick="moveVipPanel('${groupKey}', '${itemKey}', -1)" ${idx === 0 ? 'disabled' : ''} class="px-2 py-0.5 rounded bg-lontar-100 hover:bg-lontar-200 disabled:opacity-30 text-[11px] font-bold">↑</button>
+                            <button type="button" onclick="moveVipPanel('${groupKey}', '${itemKey}', 1)" ${idx === order.length - 1 ? 'disabled' : ''} class="px-2 py-0.5 rounded bg-lontar-100 hover:bg-lontar-200 disabled:opacity-30 text-[11px] font-bold">↓</button>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
           </div>
         </div>
 
