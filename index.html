@@ -650,7 +650,7 @@
 
       <!-- =================================================================== -->
       <!-- KALENDER VIP TERINTEGRASI -->
-      <div data-vip-panel="calendar_section" class="bg-white rounded-3xl p-4 sm:p-5 border border-lontar-300 shadow-xs space-y-3">
+      <div data-vip-panel="calendar_section" class="scroll-mt-20 bg-white rounded-3xl p-4 sm:p-5 border border-lontar-300 shadow-xs space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <span class="text-[10px] font-bold uppercase tracking-wider text-sogan-600">Kalender VIP Terintegrasi</span>
@@ -2234,8 +2234,11 @@
     function syncActiveMemberToCalendarAndJump() {
       appState.isVipLoggedIn = true;
       saveState();
-      switchTab('kalender');
-      showToast('Sinkronisasi Weton, Hari Was & Misi VIP ditampilkan di Kalender.');
+      if (currentTab !== 'vip') switchTab('vip');
+      renderVipCalendar();
+      const panel = document.querySelector('[data-vip-panel="calendar_section"]');
+      if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      showToast('Kalender VIP menampilkan Weton, Hari Was & Misi member aktif.');
     }
 
     /**
