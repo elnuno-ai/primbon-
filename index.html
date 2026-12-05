@@ -648,6 +648,41 @@
       </div>
 
       <!-- =================================================================== -->
+      <!-- KALENDER VIP TERINTEGRASI -->
+      <div data-vip-panel="calendar_section" class="bg-white rounded-3xl p-4 sm:p-5 border border-lontar-300 shadow-xs space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-sogan-600">Kalender VIP Terintegrasi</span>
+            <h4 class="font-display font-extrabold text-base text-lumut-900">Weton, Was, Geblak, Rasa &amp; Misi Harian</h4>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="changeVipCalMonth(-1)" aria-label="Bulan sebelumnya" class="p-1.5 rounded-lg bg-lontar-100 hover:bg-lontar-200 border border-lontar-300 text-lumut-900">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+            <span id="vipCalMonthTitle" class="min-w-[112px] text-center text-xs font-extrabold text-lumut-900">Desember 2026</span>
+            <button type="button" onclick="changeVipCalMonth(1)" aria-label="Bulan berikutnya" class="p-1.5 rounded-lg bg-lontar-100 hover:bg-lontar-200 border border-lontar-300 text-lumut-900">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 text-[10px] text-stone-600">
+          <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Weton Pribadi</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span> Hari Was</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-purple-600"></span> Geblak</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span> Taliwangke</span>
+          <span>📖/🧘 Jangkar</span>
+          <span>🎯 Misi</span>
+          <span>📝 Catatan</span>
+        </div>
+
+        <div class="grid grid-cols-7 text-center text-[10px] font-bold text-lumut-900 bg-lontar-100 rounded-lg py-1.5">
+          <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
+        </div>
+        <div id="vipCalendarGrid" class="grid grid-cols-7 gap-1"></div>
+        <div id="vipCalendarDayDetail" class="p-3 rounded-2xl bg-lontar-50 border border-lontar-200 text-xs text-stone-700"></div>
+      </div>
+
       <!-- WORKSPACE LIFE OS: GOAL BULANAN, MISI MINGGUAN+TODO, GEBLAK, PROFIL -->
       <!-- =================================================================== -->
       <div data-vip-panel="workspace_section" class="grid grid-cols-1 gap-5 items-start">
@@ -2205,8 +2240,8 @@
     /**
      * 7. ANALISIS RISIKO & LAKU PENYEIMBANG KONTEKSTUAL (HARIAN)
      */
-    function evaluateDailySignals(dateInfo) {
-      const isVip = Boolean(appState.isVipLoggedIn);
+    function evaluateDailySignals(dateInfo, includeVip) {
+      const isVip = includeVip === false ? false : Boolean(appState.isVipLoggedIn);
       const member = isVip ? getActiveMember() : null;
       const alerts = [];
       let isBecik = false;
@@ -2353,7 +2388,8 @@
       const legend = document.getElementById('calendarLegendRow');
       if (!bar || !legend) return;
 
-      if (!appState.isVipLoggedIn) {
+      const showVipCalendarSync = false; // Fitur VIP kini hanya di kalender VIP
+      if (!showVipCalendarSync) {
         bar.innerHTML = `
           <div class="flex items-center gap-2.5">
             <span class="w-8 h-8 rounded-xl bg-lontar-200 text-lumut-900 flex items-center justify-center shrink-0">
@@ -2437,7 +2473,7 @@
         }
       }
 
-      const signals = evaluateDailySignals(info);
+      const signals = evaluateDailySignals(info, false);
       const sigBadge = document.getElementById('heroAiSignalBadge');
       if (sigBadge) {
         if (signals.alerts.length > 0) {
@@ -2518,8 +2554,8 @@
         : `${firstDayInfo.jawaMonthName} – ${lastDayInfo.jawaMonthName} ${lastDayInfo.jawaYear} ${lastDayInfo.namaTahunJawa}`;
 
       const startWeekday = new Date(viewYear, viewMonth, 1).getDay();
-      const isVip = Boolean(appState.isVipLoggedIn);
-      const member = isVip ? getActiveMember() : null;
+      const isVip = false; // Kalender umum tidak menampilkan fitur personal VIP
+      const member = null;
 
       let cellsHtml = '';
       for (let i = 0; i < startWeekday; i++) {
@@ -2533,7 +2569,7 @@
         const isSel = isSameDay(cellDate, selectedDate);
         const isTod = isSameDay(cellDate, TODAY_DATE);
         const isSunday = cellDate.getDay() === 0;
-        const signals = evaluateDailySignals(info);
+        const signals = evaluateDailySignals(info, false);
 
         let dotsHtml = '';
         if (info.specials.length > 0) {
@@ -2657,9 +2693,9 @@
       if (!bodyEl) return;
 
       titleEl.textContent = `${info.dina.name} ${info.pasaran.name}, ${info.day} ${BULAN_MASEHI[info.month - 1]} ${info.year}`;
-      const signals = evaluateDailySignals(info);
-      const isVip = Boolean(appState.isVipLoggedIn);
-      const member = isVip ? getActiveMember() : null;
+      const signals = evaluateDailySignals(info, false);
+      const isVip = false; // Laci kalender umum tidak menampilkan fitur personal VIP
+      const member = null;
 
       let itemCount = signals.alerts.length;
       if (isVip && member) {
@@ -2717,7 +2753,7 @@
         }).join('');
       }
 
-      if (!isVip) {
+      if (!isVip && !appState.isVipLoggedIn) {
         html += `
           <div class="p-4 rounded-2xl bg-kawung-pattern text-lontar-100 border border-lumut-700 space-y-2.5">
             <div class="flex items-center gap-2 text-amber-300 text-xs font-extrabold">
@@ -3106,6 +3142,7 @@
         containerId: 'vipMainSectionsContainer',
         items: [
           { key: 'checkin_section', label: 'Rasa Dina Iki & Kalibrasi Batin' },
+          { key: 'calendar_section', label: 'Kalender VIP Terintegrasi' },
           { key: 'workspace_section', label: 'Workspace Life OS' },
           { key: 'report_section', label: 'Cetak Biru Profil Kelahiran & Strategi' }
         ]
@@ -3124,7 +3161,7 @@
 
     function getDefaultVipPanelLayout() {
       return {
-        mainSections: ['checkin_section', 'workspace_section', 'report_section'],
+        mainSections: ['checkin_section', 'calendar_section', 'workspace_section', 'report_section'],
         leftCards: ['goal_card', 'mission_card', 'geblak_card', 'notes_card']
       };
     }
@@ -4050,6 +4087,149 @@
       `;
     }
 
+    let vipCalViewYear = null;
+    let vipCalViewMonth = null;
+    let vipCalLastSelectedKey = null;
+
+    function changeVipCalMonth(delta) {
+      if (vipCalViewYear === null || vipCalViewMonth === null) {
+        vipCalViewYear = selectedDate.getFullYear();
+        vipCalViewMonth = selectedDate.getMonth();
+      }
+      vipCalViewMonth += delta;
+      if (vipCalViewMonth < 0) {
+        vipCalViewMonth = 11;
+        vipCalViewYear -= 1;
+      } else if (vipCalViewMonth > 11) {
+        vipCalViewMonth = 0;
+        vipCalViewYear += 1;
+      }
+      renderVipCalendar();
+    }
+
+    function selectVipCalDate(dateKey) {
+      selectedDate = parseDateInput(dateKey);
+      vipCalViewYear = selectedDate.getFullYear();
+      vipCalViewMonth = selectedDate.getMonth();
+      vipCalLastSelectedKey = dateKey;
+      renderVipDashboard();
+    }
+
+    function renderVipCalendar() {
+      if (!appState.isVipLoggedIn) return;
+      const grid = document.getElementById('vipCalendarGrid');
+      if (!grid) return;
+      const member = getActiveMember();
+      if (!member) return;
+
+      const selKey = formatDateKey(selectedDate);
+      if (vipCalViewYear === null || vipCalViewMonth === null) {
+        vipCalViewYear = selectedDate.getFullYear();
+        vipCalViewMonth = selectedDate.getMonth();
+      } else if (vipCalLastSelectedKey && vipCalLastSelectedKey !== selKey) {
+        const sameView = selectedDate.getFullYear() === vipCalViewYear && selectedDate.getMonth() === vipCalViewMonth;
+        if (!sameView) {
+          vipCalViewYear = selectedDate.getFullYear();
+          vipCalViewMonth = selectedDate.getMonth();
+        }
+      }
+      vipCalLastSelectedKey = selKey;
+
+      const titleEl = document.getElementById('vipCalMonthTitle');
+      if (titleEl) titleEl.textContent = `${BULAN_MASEHI[vipCalViewMonth]} ${vipCalViewYear}`;
+
+      const firstDay = new Date(vipCalViewYear, vipCalViewMonth, 1).getDay();
+      const daysInMonth = new Date(vipCalViewYear, vipCalViewMonth + 1, 0).getDate();
+
+      let cells = '';
+      for (let i = 0; i < firstDay; i++) cells += `<div class="min-h-[64px]"></div>`;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const cellDate = new Date(vipCalViewYear, vipCalViewMonth, d);
+        const info = getFullDateInfo(cellDate);
+        const key = info.dateKey;
+        const signals = evaluateDailySignals(info);
+        const isSel = isSameDay(cellDate, selectedDate);
+        const isTod = isSameDay(cellDate, TODAY_DATE);
+        const hasWas = signals.alerts.some(a => a.type === 'was');
+        const hasGeblak = signals.alerts.some(a => a.type === 'geblak');
+        const checkin = member.moodCheckins && member.moodCheckins[key];
+        const moodObj = checkin ? MOOD_SCALES.find(m => m.id === checkin.moodId) : null;
+        const anchorEmoji = checkin && checkin.anchorDone ? (member.anchorMode === 'universal' ? '🧘' : '📖') : '';
+        const dayMissions = (member.weeklyMissions || []).filter(m => m.dateStr === key);
+        const dayNotes = (member.notes || []).filter(n => n.dateStr === key);
+        const total = dayMissions.length + dayNotes.length;
+
+        let dots = '';
+        if (signals.isBecik) dots += `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500" title="Weton Pribadi"></span>`;
+        if (hasWas) dots += `<span class="w-1.5 h-1.5 rounded-full bg-rose-500" title="Hari Was"></span>`;
+        if (hasGeblak) dots += `<span class="w-1.5 h-1.5 rounded-full bg-purple-600" title="Hari Geblak"></span>`;
+        if (info.isTaliwangke) dots += `<span class="w-1.5 h-1.5 rounded-full bg-amber-500" title="Taliwangke"></span>`;
+
+        const cellBg = isSel
+          ? 'bg-lumut-800 border-lumut-800 text-white'
+          : isTod
+            ? 'bg-amber-50 border-amber-300'
+            : 'bg-white border-lontar-200 hover:bg-lontar-50';
+
+        cells += `
+          <button type="button" onclick="selectVipCalDate('${key}')" class="min-h-[64px] p-1 rounded-lg border text-left flex flex-col justify-between transition ${cellBg}">
+            <div class="flex items-center justify-between text-[9px] font-bold">
+              <span class="${isSel ? 'text-amber-300' : 'text-stone-400'}">${info.jawaDay}</span>
+              <span class="${isSel ? 'text-emerald-300' : 'text-emerald-700'}">${info.hijriDay}</span>
+            </div>
+            <div class="text-center font-display font-extrabold text-xs ${isSel ? 'text-white' : 'text-lumut-900'}">${d}</div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[8px] font-semibold ${isSel ? 'text-lontar-200' : 'text-stone-500'}">${info.pasaran.name}</span>
+              <span class="text-[10px] leading-none">${moodObj ? moodObj.emoji : ''}${anchorEmoji}</span>
+            </div>
+            <div class="flex items-center justify-between gap-1 min-h-[10px]">
+              <div class="flex items-center gap-0.5">${dots}</div>
+              ${total > 0 ? `<span class="px-1 rounded text-[8px] font-extrabold ${isSel ? 'bg-amber-400 text-lumut-900' : 'bg-lumut-800 text-white'}">${total}</span>` : ''}
+            </div>
+          </button>
+        `;
+      }
+
+      grid.innerHTML = cells;
+      renderVipCalendarDayDetail(member, selKey);
+    }
+
+    function renderVipCalendarDayDetail(member, selKey) {
+      const el = document.getElementById('vipCalendarDayDetail');
+      if (!el) return;
+      const info = getFullDateInfo(selectedDate);
+      const signals = evaluateDailySignals(info);
+      const checkin = member.moodCheckins && member.moodCheckins[selKey];
+      const moodObj = checkin ? MOOD_SCALES.find(m => m.id === checkin.moodId) : null;
+      const dayMissions = (member.weeklyMissions || []).filter(m => m.dateStr === selKey);
+      const dayNotes = (member.notes || []).filter(n => n.dateStr === selKey);
+      const vipAlerts = signals.alerts.filter(a => a.type === 'was' || a.type === 'geblak');
+
+      el.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="font-extrabold text-lumut-900">${info.dina.name} ${info.pasaran.name}, ${info.day} ${BULAN_MASEHI[info.month - 1]} ${info.year}</div>
+          <div class="flex flex-wrap items-center gap-1">
+            ${signals.isBecik ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">Weton Pribadi</span>` : ''}
+            ${vipAlerts.map(a => `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">${escapeHtml(a.title)}</span>`).join('')}
+          </div>
+        </div>
+        <div class="mt-1 text-[11px] text-stone-600">Neptu ${info.neptu} • ${info.watak.lakuning} • Mangsa ${info.mangsa.nama.split(' ')[0]}</div>
+        <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div class="p-2 rounded-xl bg-white border border-lontar-200">
+            <div class="text-[10px] font-bold text-stone-500">Rasa Dina Iki &amp; Jangkar</div>
+            <div class="text-xs font-bold text-lumut-900">${moodObj ? moodObj.emoji + ' ' + moodObj.label : 'Belum check-in'}</div>
+            <div class="text-[10px] text-stone-500">${checkin ? (checkin.anchorDone ? 'Jangkar selesai' : 'Jangkar belum') : 'Belum ada jangkar'}${checkin && checkin.anchorNote ? ' • ' + escapeHtml(checkin.anchorNote) : ''}</div>
+          </div>
+          <div class="p-2 rounded-xl bg-white border border-lontar-200">
+            <div class="text-[10px] font-bold text-stone-500">Misi &amp; Catatan Tanggal Ini</div>
+            <div class="text-xs font-bold text-lumut-900">${dayMissions.length} misi • ${dayNotes.length} catatan</div>
+            <div class="text-[10px] text-stone-500 leading-snug">${dayMissions.slice(0, 2).map(m => '🎯 ' + escapeHtml(m.title)).join('<br>') || 'Tidak ada misi'}</div>
+          </div>
+        </div>
+      `;
+    }
+
     function renderVipDashboard() {
       const member = getActiveMember();
       if (!member) return;
@@ -4131,6 +4311,7 @@
       renderInstantCalibrationAndWeeklyInsight();
       renderVipWorkspaceLists();
       renderVipBlueprintReport();
+      renderVipCalendar();
       applyVipPanelLayout();
       if (window.lucide) lucide.createIcons();
     }
