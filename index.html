@@ -684,6 +684,52 @@
         <div id="vipCalendarDayDetail" class="p-3 rounded-2xl bg-lontar-50 border border-lontar-200 text-xs text-stone-700"></div>
       </div>
 
+      <!-- =================================================================== -->
+      <!-- EFFECTIVE HABITS 5 PILAR TERINTEGRASI SIKLUS JAWA                   -->
+      <!-- =================================================================== -->
+      <div data-vip-panel="habits_section" class="scroll-mt-20 bg-white rounded-3xl p-4 sm:p-5 border border-lontar-300 shadow-xs space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-sogan-600">Effective Habits 5 Pilar</span>
+            <h4 class="font-display font-extrabold text-base text-lumut-900">Sinergi Karakter &amp; Produktivitas Harian</h4>
+          </div>
+          <span id="habitScoreBadge" class="px-2.5 py-1 rounded-xl bg-lontar-200 text-lumut-900 text-[11px] font-extrabold shrink-0">Skor 0</span>
+        </div>
+
+        <div id="habitDimensionScores" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+
+        <div id="habitRecommendationCard" class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-300 space-y-1.5"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold text-lumut-900">Checklist Habit Hari Ini</span>
+              <span id="habitChecklistDate" class="text-[10px] font-bold text-stone-500"></span>
+            </div>
+            <div id="habitChecklist" class="space-y-1.5"></div>
+          </div>
+
+          <div class="space-y-2">
+            <span class="text-[11px] font-extrabold text-lumut-900">Tambah Habit Baru</span>
+            <form onsubmit="addMemberHabit(event)" class="space-y-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <select id="newHabitDimension" class="px-3 py-2 rounded-xl bg-lontar-50 border border-lontar-300 text-xs font-semibold text-lumut-900">
+                  <option value="spiritual">Ruhiyah &amp; Eling</option>
+                  <option value="fisik">Raga &amp; Pranata</option>
+                  <option value="mental">Nalar &amp; Ngelmu</option>
+                  <option value="sosial">Tepo Seliro &amp; Silaturahmi</option>
+                  <option value="finansial">Ikhtiar &amp; Kemandirian</option>
+                </select>
+                <input type="number" id="newHabitTarget" min="1" max="21" value="5" class="px-3 py-2 rounded-xl bg-lontar-50 border border-lontar-300 text-xs" placeholder="Target/minggu">
+              </div>
+              <input type="text" id="newHabitTitle" required placeholder="Contoh: Tilawah 1 halaman setelah Subuh" class="w-full px-3 py-2 rounded-xl bg-lontar-50 border border-lontar-300 text-xs focus:outline-none focus:ring-2 focus:ring-sogan-600">
+              <button type="submit" class="w-full py-2 rounded-xl bg-lumut-800 hover:bg-lumut-700 text-white text-xs font-bold transition">+ Tambah Habit</button>
+            </form>
+            <div id="habitStreakList" class="space-y-1.5 max-h-40 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </div>
+
       <!-- WORKSPACE LIFE OS: GOAL BULANAN, MISI MINGGUAN+TODO, GEBLAK, PROFIL -->
       <!-- =================================================================== -->
       <div data-vip-panel="workspace_section" class="grid grid-cols-1 gap-5 items-start">
@@ -706,10 +752,49 @@
               </span>
             </div>
 
-            <form onsubmit="addMonthlyGoal(event)" class="flex gap-2">
-              <input type="text" id="newMonthlyGoalInput" required placeholder="Tambah goal bulanan baru..." class="flex-1 px-3 py-2 rounded-xl bg-lontar-50 border border-lontar-300 text-xs focus:outline-none focus:ring-2 focus:ring-sogan-600">
-              <button type="submit" class="px-3 py-2 rounded-xl bg-lumut-800 hover:bg-lumut-700 text-white text-xs font-bold transition shrink-0">
-                + Goal
+            <div class="p-3 rounded-2xl bg-lontar-50 border border-lontar-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-sogan-700">Profil &amp; Prioritas</span>
+                <button type="button" onclick="saveMemberPriorityProfile()" class="px-2 py-1 rounded-lg bg-lumut-800 hover:bg-lumut-700 text-white text-[10px] font-bold transition">Simpan</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="profilePeran" class="block text-[10px] font-bold text-stone-600 mb-0.5">Peran</label>
+                  <select id="profilePeran" class="w-full px-2 py-1.5 rounded-lg bg-white border border-lontar-300 text-[11px] font-semibold text-lumut-900">
+                    <option value="pelajar">Pelajar / Mahasiswa</option>
+                    <option value="karyawan">Karyawan</option>
+                    <option value="wirausaha">Wirausaha</option>
+                    <option value="lainnya">Lainnya</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="profilePekerjaan" class="block text-[10px] font-bold text-stone-600 mb-0.5">Pekerjaan / Bidang</label>
+                  <input type="text" id="profilePekerjaan" placeholder="mis. Desain grafis" class="w-full px-2 py-1.5 rounded-lg bg-white border border-lontar-300 text-[11px]">
+                </div>
+              </div>
+              <div>
+                <span class="block text-[10px] font-bold text-stone-600 mb-1">Dimensi Prioritas (kosongkan = otomatis dari goal)</span>
+                <div id="priorityDimensionChips" class="flex flex-wrap gap-1"></div>
+              </div>
+            </div>
+
+            <form onsubmit="addMonthlyGoal(event)" class="space-y-2">
+              <input type="text" id="newMonthlyGoalInput" required placeholder="Tambah goal bulanan baru..." class="w-full px-3 py-2 rounded-xl bg-lontar-50 border border-lontar-300 text-xs focus:outline-none focus:ring-2 focus:ring-sogan-600">
+              <div class="grid grid-cols-2 gap-2">
+                <select id="newGoalDimension" class="px-2 py-1.5 rounded-lg bg-lontar-50 border border-lontar-300 text-[11px] font-semibold text-lumut-900">
+                  <option value="spiritual">🕌 Spiritual</option>
+                  <option value="fisik">🏃 Fisik</option>
+                  <option value="mental">📚 Mental</option>
+                  <option value="sosial">🤝 Sosial</option>
+                  <option value="finansial">📈 Finansial</option>
+                </select>
+                <select id="newGoalHorizon" class="px-2 py-1.5 rounded-lg bg-lontar-50 border border-lontar-300 text-[11px] font-semibold text-lumut-900">
+                  <option value="bulanan">Bulanan</option>
+                  <option value="mingguan">Mingguan</option>
+                </select>
+              </div>
+              <button type="submit" class="w-full px-3 py-2 rounded-xl bg-lumut-800 hover:bg-lumut-700 text-white text-xs font-bold transition shrink-0">
+                + Tambah Goal
               </button>
             </form>
 
@@ -802,6 +887,18 @@
         <div id="vipAiReportContainer" class="space-y-6">
           <!-- Dirender otomatis untuk member VIP aktif -->
         </div>
+      </div>
+
+      <!-- PROYEKSI DINAMIKA GABUNGAN (SI A + SI B) — KHUSUS MEMBER VIP -->
+      <div data-vip-panel="partner_projection_section" class="bg-white rounded-3xl p-4 sm:p-6 border border-lontar-300 shadow-xs space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-sogan-600">Proyeksi Dinamika Gabungan</span>
+            <h4 class="font-display font-extrabold text-base text-lumut-900">Si A + Si B — Peluang &amp; Titik Gesekan</h4>
+          </div>
+          <span id="partnerProjectionModeBadge" class="px-2.5 py-1 rounded-xl bg-lontar-200 text-lumut-900 text-[11px] font-extrabold shrink-0">Khusus Member VIP</span>
+        </div>
+        <div id="partnerProjectionBody" class="space-y-3"></div>
       </div>
       </div>
     </section>
@@ -969,12 +1066,25 @@
             </select>
           </div>
           <div>
-            <label class="block font-bold text-stone-700 mb-1">Fokus Utama</label>
-            <select id="memberModalFokus" class="w-full px-3 py-2 rounded-xl bg-white border border-lontar-300">
-              <option value="bisnis">Bisnis &amp; Karier</option>
-              <option value="keluarga">Keluarga &amp; Harmoni</option>
+            <label class="block font-bold text-stone-700 mb-1">Peran</label>
+            <select id="memberModalPeran" class="w-full px-3 py-2 rounded-xl bg-white border border-lontar-300">
+              <option value="pelajar">Pelajar / Mahasiswa</option>
+              <option value="karyawan">Karyawan</option>
+              <option value="wirausaha">Wirausaha</option>
+              <option value="lainnya">Lainnya</option>
             </select>
           </div>
+        </div>
+        <div>
+          <label class="block font-bold text-stone-700 mb-1">Pekerjaan / Bidang (Opsional)</label>
+          <input type="text" id="memberModalPekerjaan" placeholder="mis. Desain grafis, Guru, Wirausaha kuliner" class="w-full px-3 py-2 rounded-xl bg-white border border-lontar-300">
+        </div>
+        <div>
+          <label class="block font-bold text-stone-700 mb-1">Jenis Kelamin</label>
+          <select id="memberModalGender" class="w-full px-3 py-2 rounded-xl bg-white border border-lontar-300">
+            <option value="laki-laki">Laki-laki</option>
+            <option value="wanita">Wanita</option>
+          </select>
         </div>
         <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-lumut-800 hover:bg-lumut-700 text-white font-bold text-sm">
           Simpan &amp; Sinkronkan Profil
@@ -1812,7 +1922,7 @@
           hijriOffsetDays: typeof parsed.hijriOffsetDays === 'number' ? parsed.hijriOffsetDays : 0,
           activeMemberId: parsed.activeMemberId || parsed.members[0].id,
           geblakRecords: Array.isArray(parsed.geblakRecords) ? parsed.geblakRecords : defaults.geblakRecords,
-          members: parsed.members
+          members: parsed.members.map(m => ensureHabitSchema(m))
         };
       } catch (e) {
         return defaults;
@@ -1831,6 +1941,316 @@
       if (!appState || !Array.isArray(appState.members) || appState.members.length === 0) return null;
       return appState.members.find(m => m.id === appState.activeMemberId) || appState.members[0];
     }
+
+    /**
+     * 3B. EFFECTIVE HABITS 5 PILAR — SKEMA, MIGRASI & MESIN REKOMENDASI
+     */
+    const HABIT_DIMENSIONS = [
+      { id: 'spiritual', label: 'Ruhiyah & Eling', short: 'Spiritual', emoji: '🕌', color: 'emerald' },
+      { id: 'fisik', label: 'Raga & Pranata', short: 'Fisik', emoji: '🏃', color: 'sky' },
+      { id: 'mental', label: 'Nalar & Ngelmu', short: 'Mental', emoji: '📚', color: 'indigo' },
+      { id: 'sosial', label: 'Tepo Seliro & Silaturahmi', short: 'Sosial', emoji: '🤝', color: 'amber' },
+      { id: 'finansial', label: 'Ikhtiar & Kemandirian', short: 'Finansial', emoji: '📈', color: 'teal' }
+    ];
+
+    function getHabitDimension(id) {
+      return HABIT_DIMENSIONS.find(d => d.id === id) || HABIT_DIMENSIONS[0];
+    }
+
+    function ensureHabitSchema(member) {
+      if (!member || typeof member !== 'object') return member;
+      if (!Array.isArray(member.habits)) member.habits = [];
+      if (!member.habitLogs || typeof member.habitLogs !== 'object') member.habitLogs = {};
+      if (!Array.isArray(member.priorityDimensions)) member.priorityDimensions = [];
+      if (member.gender !== 'wanita' && member.gender !== 'laki-laki') member.gender = 'laki-laki';
+      if (typeof member.peran !== 'string') member.peran = 'lainnya';
+      if (typeof member.pekerjaan !== 'string') member.pekerjaan = '';
+      if (!member.partnerProfile || typeof member.partnerProfile !== 'object') member.partnerProfile = null;
+      if (!member.cycle || typeof member.cycle !== 'object') {
+        member.cycle = { enabled: false, avgCycleLength: 28, lastStartDate: null, consentAt: null };
+      }
+      return member;
+    }
+
+    function getEffectivePriorities(member) {
+      ensureHabitSchema(member);
+      const manual = Array.isArray(member.priorityDimensions) ? member.priorityDimensions.filter(id => !!getHabitDimension(id)) : [];
+      if (manual.length > 0) return manual;
+
+      const score = {};
+      (member.habits || []).forEach(h => {
+        if (!h || !h.active) return;
+        score[h.dimension] = (score[h.dimension] || 0) + 2;
+      });
+      (member.monthlyGoals || []).forEach(g => {
+        if (!g || g.done || !g.dimension) return;
+        score[g.dimension] = (score[g.dimension] || 0) + 1;
+      });
+
+      const ranked = Object.entries(score).sort((a, b) => b[1] - a[1]).map(e => e[0]);
+      return ranked.length > 0 ? ranked.slice(0, 2) : ['spiritual', 'mental'];
+    }
+
+    function getHabitLogDateKey(dateObj) {
+      return formatDateKey(dateObj || selectedDate || TODAY_DATE);
+    }
+
+    function isHabitDone(member, habitId, dateKey) {
+      const logs = (member && member.habitLogs && member.habitLogs[dateKey]) || null;
+      return Boolean(logs && logs[habitId]);
+    }
+
+    function toggleHabitLog(habitId) {
+      const member = getActiveMember();
+      if (!member) return;
+      ensureHabitSchema(member);
+      const key = getHabitLogDateKey(selectedDate);
+      if (!member.habitLogs[key]) member.habitLogs[key] = {};
+      if (member.habitLogs[key][habitId]) {
+        delete member.habitLogs[key][habitId];
+        if (Object.keys(member.habitLogs[key]).length === 0) delete member.habitLogs[key];
+      } else {
+        member.habitLogs[key][habitId] = true;
+      }
+      saveState();
+      renderVipHabits();
+    }
+
+    function addMemberHabit(e) {
+      e.preventDefault();
+      const member = getActiveMember();
+      if (!member) return;
+      ensureHabitSchema(member);
+      const dimension = document.getElementById('newHabitDimension')?.value || 'spiritual';
+      const title = (document.getElementById('newHabitTitle')?.value || '').trim();
+      const targetRaw = parseInt(document.getElementById('newHabitTarget')?.value, 10);
+      const targetPerWeek = Math.max(1, Math.min(21, isNaN(targetRaw) ? 5 : targetRaw));
+      if (!title) return;
+
+      member.habits.push({
+        id: 'hb_' + Date.now(),
+        dimension,
+        title,
+        targetPerWeek,
+        active: true,
+        createdAt: formatDateKey(TODAY_DATE)
+      });
+      saveState();
+      const titleInput = document.getElementById('newHabitTitle');
+      if (titleInput) titleInput.value = '';
+      renderVipHabits();
+      showToast('Habit baru ditambahkan ke pilar ' + getHabitDimension(dimension).label + '.');
+    }
+
+    function deleteMemberHabit(habitId) {
+      const member = getActiveMember();
+      if (!member) return;
+      ensureHabitSchema(member);
+      member.habits = member.habits.filter(h => h.id !== habitId);
+      Object.keys(member.habitLogs || {}).forEach(key => {
+        if (member.habitLogs[key] && member.habitLogs[key][habitId]) delete member.habitLogs[key][habitId];
+        if (member.habitLogs[key] && Object.keys(member.habitLogs[key]).length === 0) delete member.habitLogs[key];
+      });
+      saveState();
+      renderVipHabits();
+      showToast('Habit dihapus.');
+    }
+
+    function getDimensionScore(member, dimensionId, days) {
+      ensureHabitSchema(member);
+      const window = days || 7;
+      const habits = (member.habits || []).filter(h => h.active && h.dimension === dimensionId);
+      if (habits.length === 0) return 0;
+      let expected = 0;
+      let done = 0;
+      for (let i = 0; i < window; i++) {
+        const d = addDaysToDate(TODAY_DATE, -i);
+        const key = formatDateKey(d);
+        habits.forEach(h => {
+          expected += Math.min(1, (h.targetPerWeek || 5) / 7);
+          if (isHabitDone(member, h.id, key)) done += 1;
+        });
+      }
+      if (expected <= 0) return 0;
+      return Math.max(0, Math.min(100, Math.round((done / expected) * 100)));
+    }
+
+    function getHabitStreak(member, habitId) {
+      ensureHabitSchema(member);
+      let streak = 0;
+      for (let i = 0; i < 90; i++) {
+        const key = formatDateKey(addDaysToDate(TODAY_DATE, -i));
+        if (isHabitDone(member, habitId, key)) streak += 1;
+        else if (i > 0) break;
+      }
+      return streak;
+    }
+
+    function buildHabitRecommendation(member, dateInfo) {
+      const signals = evaluateDailySignals(dateInfo);
+      const priorities = getEffectivePriorities(member);
+      const lowScoreDimension = HABIT_DIMENSIONS
+        .map(d => ({ id: d.id, score: getDimensionScore(member, d.id, 7) }))
+        .sort((a, b) => a.score - b.score)[0];
+
+      const hasWas = signals.alerts.some(a => a.type === 'was');
+      const hasGeblak = signals.alerts.some(a => a.type === 'geblak');
+      const hasTaliwangke = signals.alerts.some(a => a.type === 'taliwangke');
+      const extremeNeptu = signals.alerts.some(a => a.type === 'neptu18');
+      const mangsaShift = signals.alerts.some(a => a.type === 'mangsa');
+
+      if (hasGeblak) {
+        return {
+          headline: 'Prioritas Doa & Keluarga',
+          focusDimensions: ['spiritual', 'sosial'],
+          intensity: 'rendah',
+          rationale: 'Hari geblak meminta energi difokuskan pada doa dan silaturahmi, bukan ekspansi aktivitas. Menunda pekerjaan berat di titik ini adalah keputusan manajemen risiko, bukan kelemahan.',
+          guardrail: 'Ikhtiar tetap jalan, hasil diserahkan. Eling lan waspada.'
+        };
+      }
+      if (hasWas) {
+        return {
+          headline: 'Mode Kewaspadaan (Dina Was)',
+          focusDimensions: ['spiritual', 'mental'],
+          intensity: 'rendah',
+          rationale: 'Dina Was dibaca sebagai penanda titik jeda ritme, bukan larangan. Turunkan intensitas fisik dan keputusan besar; perkuat jurnal dan ketenangan berpikir.',
+          guardrail: 'Periksa ulang detail sebelum bertindak. Jangan tergesa-gesa.'
+        };
+      }
+      if (extremeNeptu || hasTaliwangke) {
+        return {
+          headline: 'Redam Tensi & Rapikan Detail',
+          focusDimensions: ['mental', 'fisik'],
+          intensity: 'sedang',
+          rationale: 'Intensitas hari ini tinggi dan rawan gesekan komunikasi. Alihkan energi ke pekerjaan balik layar yang teliti dan pemulihan tubuh.',
+          guardrail: 'Ngurangi gunem: tunda perdebatan yang tidak mendesak.'
+        };
+      }
+      if (mangsaShift) {
+        return {
+          headline: 'Adaptasi Peralihan Mangsa',
+          focusDimensions: ['fisik', 'spiritual'],
+          intensity: 'sedang',
+          rationale: 'Pergantian musim menuntut penyesuaian ritme tidur, hidrasi, dan stamina. Tubuh yang stabil menjaga kualitas ibadah dan fokus kerja.',
+          guardrail: 'Jaga tidur awal dan asupan air. Kesehatan adalah amanah.'
+        };
+      }
+      if (signals.isBecik) {
+        return {
+          headline: 'Momentum Weton Pribadi',
+          focusDimensions: priorities.length ? priorities : ['mental', 'finansial'],
+          intensity: 'tinggi',
+          rationale: 'Weton pribadi dibaca sebagai jendela momentum. Gunakan untuk memulai inisiatif baru, menuntaskan skill, atau merapikan arus kas.',
+          guardrail: 'Manfaatkan momentum tanpa melupakan syukur dan adab.'
+        };
+      }
+      return {
+        headline: 'Ritme Normal — Perkuat Pilar Terlemah',
+        focusDimensions: [lowScoreDimension.id],
+        intensity: 'sedang',
+        rationale: 'Tidak ada sinyal khusus hari ini. Fokus terbaik adalah menutup celah pada pilar dengan capaian terendah 7 hari terakhir agar kompetensi tetap seimbang.',
+        guardrail: 'Konsistensi kecil setiap hari lebih kuat daripada semangat sesaat.'
+      };
+    }
+
+    function renderVipHabits() {
+      const member = getActiveMember();
+      if (!member) return;
+      ensureHabitSchema(member);
+
+      const dateKey = getHabitLogDateKey(selectedDate);
+      const dateLabel = document.getElementById('habitChecklistDate');
+      if (dateLabel) {
+        const info = getFullDateInfo(selectedDate);
+        dateLabel.textContent = `${info.dina.name} ${info.pasaran.name}, ${info.day} ${BULAN_MASEHI[info.month - 1]}`;
+      }
+
+      const scores = HABIT_DIMENSIONS.map(d => ({ ...d, score: getDimensionScore(member, d.id, 7) }));
+      const avgScore = Math.round(scores.reduce((a, s) => a + s.score, 0) / scores.length);
+      const badge = document.getElementById('habitScoreBadge');
+      if (badge) badge.textContent = `Skor ${avgScore} • 7 Hari`;
+
+      const scoresEl = document.getElementById('habitDimensionScores');
+      if (scoresEl) {
+        scoresEl.innerHTML = scores.map(s => `
+          <div class="p-2.5 rounded-xl bg-lontar-50 border border-lontar-200 space-y-1">
+            <div class="flex items-center justify-between text-[10px] font-extrabold text-stone-600">
+              <span>${s.emoji} ${escapeHtml(s.short)}</span>
+              <span class="text-lumut-900">${s.score}</span>
+            </div>
+            <div class="w-full h-1.5 bg-lontar-200 rounded-full overflow-hidden">
+              <div class="h-full rounded-full bg-sogan-600" style="width:${s.score}%"></div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const recEl = document.getElementById('habitRecommendationCard');
+      if (recEl) {
+        const info = getFullDateInfo(selectedDate);
+        const rec = buildHabitRecommendation(member, info);
+        const focusLabels = rec.focusDimensions.map(id => getHabitDimension(id).short).join(' + ');
+        const tone = rec.intensity === 'tinggi'
+          ? 'bg-emerald-50/85 border-emerald-300'
+          : rec.intensity === 'rendah'
+            ? 'bg-rose-50/80 border-rose-300'
+            : 'bg-amber-50/80 border-amber-300';
+        recEl.className = `p-3.5 rounded-2xl border space-y-1.5 ${tone}`;
+        recEl.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-extrabold text-lumut-900">${escapeHtml(rec.headline)}</div>
+            <span class="px-2 py-0.5 rounded-md bg-white/80 border border-lontar-300 text-[10px] font-extrabold text-sogan-700">${escapeHtml(rec.intensity.toUpperCase())}</span>
+          </div>
+          <div class="text-[11px] font-bold text-stone-700">Fokus: ${escapeHtml(focusLabels)}</div>
+          <p class="text-[11px] text-stone-700 leading-relaxed">${escapeHtml(rec.rationale)}</p>
+          <p class="text-[10px] italic text-stone-500">${escapeHtml(rec.guardrail)}</p>
+        `;
+      }
+
+      const checklistEl = document.getElementById('habitChecklist');
+      if (checklistEl) {
+        const activeHabits = (member.habits || []).filter(h => h.active);
+        if (activeHabits.length === 0) {
+          checklistEl.innerHTML = `<div class="p-3 rounded-xl bg-lontar-50 border border-dashed border-lontar-300 text-[11px] text-stone-500">Belum ada habit. Tambahkan satu habit per pilar untuk memulai.</div>`;
+        } else {
+          checklistEl.innerHTML = activeHabits.map(h => {
+            const done = isHabitDone(member, h.id, dateKey);
+            const dim = getHabitDimension(h.dimension);
+            return `
+              <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl border text-xs cursor-pointer ${done ? 'bg-emerald-50/80 border-emerald-200' : 'bg-white border-lontar-200'}">
+                <span class="flex items-center gap-2 min-w-0">
+                  <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleHabitLog('${h.id}')" class="rounded text-lumut-800 shrink-0">
+                  <span class="min-w-0">
+                    <span class="block font-bold ${done ? 'line-through text-stone-400' : 'text-lumut-900'}">${escapeHtml(h.title)}</span>
+                    <span class="block text-[10px] text-stone-500">${dim.emoji} ${escapeHtml(dim.short)} • target ${h.targetPerWeek}x/minggu</span>
+                  </span>
+                </span>
+                <button type="button" onclick="event.preventDefault(); deleteMemberHabit('${h.id}')" title="Hapus habit" class="shrink-0 p-1 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </label>
+            `;
+          }).join('');
+        }
+      }
+
+      const streakEl = document.getElementById('habitStreakList');
+      if (streakEl) {
+        const activeHabits = (member.habits || []).filter(h => h.active);
+        streakEl.innerHTML = activeHabits.length === 0
+          ? ''
+          : activeHabits.map(h => {
+              const streak = getHabitStreak(member, h.id);
+              return `<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-lontar-50 border border-lontar-200 text-[11px]">
+                <span class="truncate text-stone-700">${escapeHtml(h.title)}</span>
+                <span class="shrink-0 font-extrabold text-sogan-700">${streak} hari</span>
+              </div>`;
+            }).join('');
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
 
     /**
      * 4. ANALYTICS & FEEDBACK LOGGER (ADMIN CONSOLE)
@@ -3165,8 +3585,10 @@
         items: [
           { key: 'checkin_section', label: 'Rasa Dina Iki & Kalibrasi Batin' },
           { key: 'calendar_section', label: 'Kalender VIP Terintegrasi' },
+          { key: 'habits_section', label: 'Effective Habits 5 Pilar' },
           { key: 'workspace_section', label: 'Workspace Life OS' },
-          { key: 'report_section', label: 'Cetak Biru Profil Kelahiran & Strategi' }
+          { key: 'report_section', label: 'Cetak Biru Profil Kelahiran & Strategi' },
+          { key: 'partner_projection_section', label: 'Proyeksi Dinamika Gabungan (Si A + Si B)' }
         ]
       },
       leftCards: {
@@ -3183,7 +3605,7 @@
 
     function getDefaultVipPanelLayout() {
       return {
-        mainSections: ['checkin_section', 'calendar_section', 'workspace_section', 'report_section'],
+        mainSections: ['checkin_section', 'calendar_section', 'habits_section', 'workspace_section', 'report_section', 'partner_projection_section'],
         leftCards: ['goal_card', 'mission_card', 'geblak_card', 'notes_card']
       };
     }
@@ -3468,16 +3890,69 @@
       const member = getActiveMember();
       const input = document.getElementById('newMonthlyGoalInput');
       if (!member || !input || !input.value.trim()) return;
+      ensureHabitSchema(member);
+      const dimension = document.getElementById('newGoalDimension')?.value || 'mental';
+      const horizon = document.getElementById('newGoalHorizon')?.value || 'bulanan';
       member.monthlyGoals.unshift({
         id: 'g_' + Date.now(),
         title: input.value.trim(),
-        done: false
+        dimension,
+        horizon,
+        targetDate: formatDateKey(selectedDate),
+        done: false,
+        createdAt: formatDateKey(TODAY_DATE)
       });
       input.value = '';
       saveState();
       recordVipMemberActivity('Menambah Goal Bulanan');
       renderVipWorkspaceLists();
-      showToast('Goal bulanan ditambahkan!');
+      renderVipHabits();
+      showToast(`Goal ditambahkan ke dimensi ${getHabitDimension(dimension).label}.`);
+    }
+
+    function deleteMonthlyGoal(goalId) {
+      const member = getActiveMember();
+      if (!member) return;
+      member.monthlyGoals = (member.monthlyGoals || []).filter(g => g.id !== goalId);
+      saveState();
+      renderVipWorkspaceLists();
+      renderVipHabits();
+      showToast('Goal dihapus.');
+    }
+
+    function saveMemberPriorityProfile() {
+      const member = getActiveMember();
+      if (!member) return;
+      ensureHabitSchema(member);
+      const peranEl = document.getElementById('profilePeran');
+      const pekerjaanEl = document.getElementById('profilePekerjaan');
+      if (peranEl) member.peran = peranEl.value;
+      if (pekerjaanEl) member.pekerjaan = pekerjaanEl.value.trim();
+      saveState();
+      renderVipWorkspaceLists();
+      renderVipHabits();
+      showToast('Profil & prioritas disimpan.');
+    }
+
+    function togglePriorityDimension(dimensionId) {
+      const member = getActiveMember();
+      if (!member) return;
+      ensureHabitSchema(member);
+      const idx = member.priorityDimensions.indexOf(dimensionId);
+      if (idx >= 0) member.priorityDimensions.splice(idx, 1);
+      else member.priorityDimensions.push(dimensionId);
+      saveState();
+      renderVipWorkspaceLists();
+      renderVipHabits();
+    }
+
+    function getGoalDimensionSummary(member) {
+      const counts = {};
+      (member.monthlyGoals || []).forEach(g => {
+        if (!g || g.done || !g.dimension) return;
+        counts[g.dimension] = (counts[g.dimension] || 0) + 1;
+      });
+      return Object.entries(counts).sort((a, b) => b[1] - a[1]);
     }
 
     function toggleMonthlyGoal(goalId) {
@@ -3584,14 +4059,52 @@
       const monthBadge = document.getElementById('vipGoalMonthBadge');
       if (monthBadge) monthBadge.textContent = `${BULAN_MASEHI[viewMonth]} ${viewYear}`;
 
+      ensureHabitSchema(member);
+      const peranEl = document.getElementById('profilePeran');
+      const pekerjaanEl = document.getElementById('profilePekerjaan');
+      if (peranEl && member.peran) peranEl.value = member.peran;
+      if (pekerjaanEl) pekerjaanEl.value = member.pekerjaan || '';
+
+      const chipsEl = document.getElementById('priorityDimensionChips');
+      if (chipsEl) {
+        const autoPriorities = getEffectivePriorities(member);
+        const manual = Array.isArray(member.priorityDimensions) ? member.priorityDimensions : [];
+        chipsEl.innerHTML = HABIT_DIMENSIONS.map(d => {
+          const active = manual.includes(d.id);
+          const isAuto = manual.length === 0 && autoPriorities.includes(d.id);
+          return `<button type="button" onclick="togglePriorityDimension('${d.id}')" class="px-2 py-1 rounded-lg text-[10px] font-bold border transition ${
+            active
+              ? 'bg-sogan-600 text-white border-sogan-700'
+              : isAuto
+                ? 'bg-amber-100 text-sogan-800 border-amber-300'
+                : 'bg-white text-stone-600 border-lontar-300 hover:bg-lontar-100'
+          }">${d.emoji} ${escapeHtml(d.short)}</button>`;
+        }).join('');
+      }
+
       const goalsList = document.getElementById('vipMonthlyGoalsList');
       if (goalsList) {
-        goalsList.innerHTML = (member.monthlyGoals || []).map(g => `
-          <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-lontar-50 border border-lontar-200 text-xs cursor-pointer">
-            <input type="checkbox" ${g.done ? 'checked' : ''} onchange="toggleMonthlyGoal('${g.id}')" class="mt-0.5 rounded text-lumut-800">
-            <span class="${g.done ? 'line-through text-stone-400' : 'text-stone-800 font-semibold'}">${escapeHtml(g.title)}</span>
-          </label>
-        `).join('') || `<div class="text-xs text-stone-400">Belum ada goal bulanan.</div>`;
+        const summary = getGoalDimensionSummary(member);
+        const summaryHtml = summary.length === 0
+          ? ''
+          : `<div class="flex flex-wrap items-center gap-1 pb-1">
+              <span class="text-[10px] font-bold text-stone-500">Arah goal:</span>
+              ${summary.map(([dim, cnt]) => `<span class="px-1.5 py-0.5 rounded bg-white border border-lontar-300 text-[10px] font-bold text-lumut-900">${getHabitDimension(dim).emoji} ${escapeHtml(getHabitDimension(dim).short)} ${cnt}</span>`).join('')}
+            </div>`;
+        goalsList.innerHTML = summaryHtml + ((member.monthlyGoals || []).map(g => {
+          const dim = g.dimension ? getHabitDimension(g.dimension) : null;
+          return `
+          <div class="flex items-start gap-2 p-2.5 rounded-xl bg-lontar-50 border border-lontar-200 text-xs">
+            <input type="checkbox" ${g.done ? 'checked' : ''} onchange="toggleMonthlyGoal('${g.id}')" class="mt-0.5 rounded text-lumut-800 shrink-0">
+            <div class="min-w-0 flex-1">
+              <div class="${g.done ? 'line-through text-stone-400' : 'text-stone-800 font-semibold'}">${escapeHtml(g.title)}</div>
+              ${dim ? `<div class="text-[10px] text-stone-500 mt-0.5">${dim.emoji} ${escapeHtml(dim.short)}${g.horizon ? ' • ' + (g.horizon === 'mingguan' ? 'Mingguan' : 'Bulanan') : ''}</div>` : ''}
+            </div>
+            <button type="button" onclick="deleteMonthlyGoal('${g.id}')" title="Hapus goal" class="shrink-0 p-1 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50">
+              <i data-lucide="x" class="w-3 h-3"></i>
+            </button>
+          </div>`;
+        }).join('') || `<div class="text-xs text-stone-400">Belum ada goal bulanan.</div>`);
       }
 
       const missionBadge = document.getElementById('vipMissionCountBadge');
@@ -3705,7 +4218,8 @@
             { slot: 'Sore–Malam (15.00 – 21.00)', focus: 'Kunci Hasil & Syukur Harian', desc: 'Catat capaian hari ini di jurnal VIP dan siapkan 1 prioritas utama untuk esok hari.' }
           ];
 
-      const aiNarrative = member.fokus === 'bisnis'
+      const memberFocus = member.fokus === 'keluarga' ? 'keluarga' : 'bisnis';
+      const aiNarrative = memberFocus === 'bisnis'
         ? `Sintesis AI memadukan weton kelahiran Anda (<strong>${bInfo.dina.name} ${bInfo.pasaran.name}</strong>, Neptu ${bInfo.neptu}) dengan ritme hari ini (<strong>${info.dina.name} ${info.pasaran.name}</strong>, Mangsa ${info.mangsa.nama.split(' ')[0]}). ${hasRisk ? 'Karena terdapat sinyal kewaspadaan siklus, AI menyarankan menunda komitmen finansial berisiko tinggi dan memprioritaskan kontrol kas.' : 'Energi hari ini mendukung langkah proaktif untuk negosiasi, penguatan relasi klien, dan eksekusi target bisnis.'}`
         : `Sintesis AI memadukan karakter alami Anda (<strong>${bInfo.paarasan.name}</strong>) dengan suasana Mangsa <strong>${info.mangsa.nama.split(' ')[0]}</strong>. ${hasRisk ? 'Hari ini ideal untuk menjaga ketenangan komunikasi keluarga dan membatasi agenda perjalanan padat.' : 'Momentum sangat baik untuk mempererat harmoni keluarga, musyawarah rencana masa depan, dan menjaga rutinitas sehat.'}`;
 
@@ -4043,7 +4557,7 @@
               <span>Salin AI</span>
             </button>
             <span class="px-3 py-1.5 rounded-xl bg-lumut-800 text-amber-300 text-xs font-extrabold">
-              Fokus: ${escapeHtml(member.fokus).toUpperCase()}
+              Fokus: ${escapeHtml(member.fokus || 'umum').toUpperCase()}
             </span>
           </div>
         </div>
@@ -4252,6 +4766,319 @@
       `;
     }
 
+    function getPersonalSignalsForBirth(dateInfo, birthDateStr) {
+      const birthDate = parseDateInput(birthDateStr);
+      const bInfo = getFullDateInfo(birthDate);
+      const wasDays = getPersonalWasDays(birthDate);
+      const isBecik = dateInfo.dina.id === bInfo.dina.id && dateInfo.pasaran.id === bInfo.pasaran.id;
+      const matchedWas = wasDays.find(w => w.dinaIdx === dateInfo.dina.id && w.pasaranIdx === dateInfo.pasaran.id);
+      return { bInfo, isBecik, hasWas: Boolean(matchedWas), wasLabel: matchedWas ? matchedWas.label : null };
+    }
+
+    function isGeblakDay(dateInfo) {
+      return (appState.geblakRecords || []).some(gb => {
+        const wDate = parseDateInput(gb.wafatDateStr);
+        const wInfo = getFullDateInfo(wDate);
+        const diffDays = dateInfo.jdn - wInfo.jdn;
+        if (diffDays <= 0) return false;
+        return (wInfo.jawaDay === dateInfo.jawaDay && wInfo.jawaMonthIndex === dateInfo.jawaMonthIndex)
+          || diffDays % 354 === 0 || diffDays % 355 === 0
+          || [3, 7, 40, 100, 1000].includes(diffDays);
+      });
+    }
+
+    function getCyclePhase(cycle, dateObj) {
+      if (!cycle || !cycle.enabled || !cycle.lastStartDate) return null;
+      const start = parseDateInput(cycle.lastStartDate);
+      const diffDays = Math.floor((dateObj.getTime() - start.getTime()) / 86400000);
+      const length = Math.max(21, Math.min(40, Number(cycle.avgCycleLength) || 28));
+      const day = ((diffDays % length) + length) % length + 1;
+      if (day <= 5) {
+        return { id: 'menstruasi', label: 'Menstruasi (estimasi)', hint: 'Prioritaskan istirahat, hidrasi, dan ibadah yang ringan. Kurangi beban fisik berat.', day };
+      }
+      if (day <= 13) {
+        return { id: 'folikular', label: 'Folikular (estimasi)', hint: 'Energi cenderung meningkat. Waktu baik untuk belajar skill baru dan menyelesaikan target.', day };
+      }
+      if (day <= 16) {
+        return { id: 'ovulasi', label: 'Ovulasi (estimasi)', hint: 'Energi sosial cenderung tinggi. Cocok untuk silaturahmi dan komunikasi.', day };
+      }
+      return { id: 'luteal', label: 'Luteal (estimasi)', hint: 'Jaga ritme dan kurangi beban berlebih. Perbanyak jeda dan evaluasi diri.', day };
+    }
+
+    function buildCombinedProjection(member, partner, startDate) {
+      const infoA = getFullDateInfo(parseDateInput(member.birthDateStr));
+      const infoB = getFullDateInfo(parseDateInput(partner.birthDateStr));
+      const totalNeptu = infoA.neptu + infoB.neptu;
+      const sisa8 = totalNeptu % 8;
+      const kategori = KATEGORI_JODOH_8.find(k => k.sisa === sisa8) || KATEGORI_JODOH_8[0];
+      const days = [];
+
+      for (let i = 0; i < 7; i++) {
+        const dateObj = addDaysToDate(startDate, i);
+        const info = getFullDateInfo(dateObj);
+        const sigA = getPersonalSignalsForBirth(info, member.birthDateStr);
+        const sigB = getPersonalSignalsForBirth(info, partner.birthDateStr);
+        const geblak = isGeblakDay(info);
+
+        let score = 5;
+        if (sigA.isBecik) score += 8;
+        if (sigB.isBecik) score += 8;
+        if (sigA.isBecik && sigB.isBecik) score += 6;
+        if (sigA.hasWas) score -= 9;
+        if (sigB.hasWas) score -= 9;
+        if (geblak) score -= 6;
+        if (info.isTaliwangke) score -= 5;
+        if (info.neptu === 18) score -= 4;
+
+        let label = 'Netral';
+        if (score >= 16) label = 'Harmoni Tinggi';
+        else if (score >= 8) label = 'Sinergi Baik';
+        else if (score <= -6) label = 'Potensi Gesekan';
+        else if (score < 0) label = 'Waspada';
+
+        days.push({
+          dateKey: info.dateKey,
+          day: info.day,
+          dina: info.dina.name,
+          pasaran: info.pasaran.name,
+          score,
+          label,
+          isBecikA: sigA.isBecik,
+          isBecikB: sigB.isBecik,
+          hasWasA: sigA.hasWas,
+          hasWasB: sigB.hasWas,
+          geblak,
+          isTaliwangke: info.isTaliwangke
+        });
+      }
+
+      const synergyDays = days.filter(d => d.score >= 8);
+      const frictionDays = days.filter(d => d.score <= 0);
+
+      const protocol = [
+        'Tetapkan waktu bicara rutin yang tenang; hindari keputusan penting saat suasana memanas.',
+        'Pisahkan rekening/arus kas pribadi dan bersama agar transparan.',
+        'Saling menghormati ruang jeda; jangan memaksa penyelesaian saat energi menurun.'
+      ];
+      if (frictionDays.length > 0) {
+        protocol.push(`Perhatian pada ${frictionDays.map(d => d.day + ' ' + d.pasaran).join(', ')}: tunda diskusi sensitif dan perbanyak konfirmasi ulang.`);
+      }
+      if (synergyDays.length > 0) {
+        protocol.push(`Manfaatkan ${synergyDays.map(d => d.day + ' ' + d.pasaran).join(', ')} untuk merancang rencana bersama dan memperkuat komitmen.`);
+      }
+
+      const memberCycle = member.gender === 'wanita' ? getCyclePhase(member.cycle, startDate) : null;
+      if (memberCycle && (memberCycle.id === 'menstruasi' || memberCycle.id === 'luteal')) {
+        protocol.push('Sesuaikan intensitas aktivitas dan diskusi: prioritaskan istirahat dan komunikasi yang lembut.');
+      }
+
+      return { totalNeptu, kategori, days, synergyDays, frictionDays, protocol, memberCycle };
+    }
+
+    function savePartnerProjectionProfile(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      const member = getActiveMember();
+      if (!member) return;
+      ensureHabitSchema(member);
+      const nama = (document.getElementById('partnerProjName')?.value || '').trim();
+      const gender = document.getElementById('partnerProjGender')?.value || 'wanita';
+      const birthDateStr = document.getElementById('partnerProjBirth')?.value;
+      const context = document.getElementById('partnerProjContext')?.value || 'asmara';
+      if (!nama || !birthDateStr) {
+        showToast('Nama dan tanggal lahir partner wajib diisi.');
+        return;
+      }
+      member.partnerProfile = { nama, gender, birthDateStr, context, savedAt: formatDateKey(TODAY_DATE) };
+      saveState();
+      renderVipPartnerProjection();
+      showToast('Profil partner disimpan untuk proyeksi gabungan.');
+    }
+
+    function clearPartnerProjectionProfile() {
+      const member = getActiveMember();
+      if (!member) return;
+      ensureHabitSchema(member);
+      member.partnerProfile = null;
+      saveState();
+      renderVipPartnerProjection();
+      showToast('Profil partner dihapus dari proyeksi.');
+    }
+
+    function saveCycleSettings() {
+      const member = getActiveMember();
+      if (!member) return;
+      ensureHabitSchema(member);
+      const consent = document.getElementById('cycleConsent');
+      const lastStart = document.getElementById('cycleLastStart')?.value || '';
+      const avgEl = document.getElementById('cycleAvgLength');
+      const avg = Math.max(21, Math.min(40, parseInt(avgEl?.value, 10) || 28));
+
+      if (!consent?.checked) {
+        showToast('Centang persetujuan sebelum mengaktifkan data siklus.');
+        return;
+      }
+      if (!lastStart) {
+        showToast('Isi tanggal mulai siklus terakhir.');
+        return;
+      }
+      member.cycle = {
+        enabled: true,
+        avgCycleLength: avg,
+        lastStartDate: lastStart,
+        consentAt: new Date().toISOString()
+      };
+      saveState();
+      renderVipPartnerProjection();
+      showToast('Data siklus disimpan lokal. Hanya untuk penyesuaian aktivitas, bukan diagnosis medis.');
+    }
+
+    function disableCycleSettings() {
+      const member = getActiveMember();
+      if (!member) return;
+      ensureHabitSchema(member);
+      member.cycle = { enabled: false, avgCycleLength: 28, lastStartDate: null, consentAt: null };
+      saveState();
+      renderVipPartnerProjection();
+      showToast('Pelacakan siklus dimatikan dan data dihapus dari perangkat.');
+    }
+
+    function renderVipPartnerProjection() {
+      if (!appState.isVipLoggedIn) return;
+      const body = document.getElementById('partnerProjectionBody');
+      if (!body) return;
+      const member = getActiveMember();
+      if (!member) return;
+      ensureHabitSchema(member);
+
+      const partner = member.partnerProfile;
+      if (!partner) {
+        body.innerHTML = `
+          <div class="p-3 rounded-2xl bg-lontar-50 border border-lontar-200 text-[11px] text-stone-600">
+            Tambahkan profil pasangan/partner untuk melihat proyeksi dinamika gabungan (Total Neptu Si A + Si B) selama 7 hari ke depan.
+          </div>
+          <form onsubmit="savePartnerProjectionProfile(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input type="text" id="partnerProjName" required placeholder="Nama pasangan / partner" class="px-3 py-2 rounded-xl bg-lontar-50 border border-lontar-300 text-xs">
+            <select id="partnerProjGender" class="px-3 py-2 rounded-xl bg-lontar-50 border border-lontar-300 text-xs font-semibold">
+              <option value="wanita">Wanita</option>
+              <option value="laki-laki">Laki-laki</option>
+            </select>
+            <input type="date" id="partnerProjBirth" required class="px-3 py-2 rounded-xl bg-lontar-50 border border-lontar-300 text-xs">
+            <select id="partnerProjContext" class="px-3 py-2 rounded-xl bg-lontar-50 border border-lontar-300 text-xs font-semibold">
+              <option value="asmara">Pasangan Hidup</option>
+              <option value="bisnis">Partner Bisnis</option>
+            </select>
+            <button type="submit" class="sm:col-span-2 py-2 rounded-xl bg-sogan-600 hover:bg-sogan-700 text-white text-xs font-bold transition">Simpan Profil Partner</button>
+          </form>
+          ${member.gender === 'wanita' ? renderCycleCardHtml(member) : ''}
+        `;
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      const projection = buildCombinedProjection(member, partner, selectedDate);
+      const contextLabel = partner.context === 'bisnis' ? 'Partner Bisnis' : 'Pasangan Hidup';
+      const statusBadge = document.getElementById('partnerProjectionModeBadge');
+      if (statusBadge) statusBadge.textContent = contextLabel;
+
+      const dayRows = projection.days.map(d => {
+        const tone = d.score >= 16
+          ? 'bg-emerald-600 text-white'
+          : d.score >= 8
+            ? 'bg-emerald-100 text-emerald-900'
+            : d.score <= -6
+              ? 'bg-rose-600 text-white'
+              : d.score < 0
+                ? 'bg-rose-100 text-rose-900'
+                : 'bg-lontar-100 text-stone-700';
+        return `<div class="p-2.5 rounded-xl border border-lontar-200 bg-white space-y-1">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-extrabold text-lumut-900">${d.day} ${escapeHtml(d.pasaran)}</span>
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${tone}">${escapeHtml(d.label)}</span>
+          </div>
+          <div class="text-[10px] text-stone-500">${escapeHtml(d.dina)} ${escapeHtml(d.pasaran)}${d.isBecikA ? ' • Weton A' : ''}${d.isBecikB ? ' • Weton B' : ''}${d.hasWasA || d.hasWasB ? ' • Was' : ''}${d.geblak ? ' • Geblak' : ''}</div>
+        </div>`;
+      }).join('');
+
+      body.innerHTML = `
+        <div class="p-3 rounded-2xl bg-lontar-50 border border-lontar-200 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-extrabold text-lumut-900">${escapeHtml(member.nama)} + ${escapeHtml(partner.nama)}</div>
+            <button type="button" onclick="clearPartnerProjectionProfile()" class="px-2 py-1 rounded-lg bg-white border border-lontar-300 text-[10px] font-bold text-stone-600 hover:text-rose-700">Ganti Partner</button>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="p-2 rounded-xl bg-white border border-lontar-200">
+              <div class="text-[9px] uppercase font-bold text-stone-500">Total Neptu</div>
+              <div class="text-sm font-extrabold text-lumut-900">${projection.totalNeptu}</div>
+            </div>
+            <div class="p-2 rounded-xl bg-white border border-lontar-200">
+              <div class="text-[9px] uppercase font-bold text-stone-500">Kategori</div>
+              <div class="text-sm font-extrabold text-sogan-700">${escapeHtml(projection.kategori.nama)}</div>
+            </div>
+            <div class="p-2 rounded-xl bg-white border border-lontar-200">
+              <div class="text-[9px] uppercase font-bold text-stone-500">Skor Sinergi</div>
+              <div class="text-sm font-extrabold text-emerald-700">${projection.kategori.skor}</div>
+            </div>
+          </div>
+          <p class="text-[11px] text-stone-600 leading-relaxed">${escapeHtml(projection.kategori.desc)}</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-950">
+            <div class="font-extrabold text-[10px] uppercase tracking-wider text-emerald-800">Jendela Sinergi</div>
+            <div>${projection.synergyDays.length > 0 ? projection.synergyDays.map(d => `${d.day} ${escapeHtml(d.pasaran)}`).join(', ') : 'Belum ada jendela kuat minggu ini.'}</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-[11px] text-rose-950">
+            <div class="font-extrabold text-[10px] uppercase tracking-wider text-rose-800">Titik Perlu Hati-hati</div>
+            <div>${projection.frictionDays.length > 0 ? projection.frictionDays.map(d => `${d.day} ${escapeHtml(d.pasaran)}`).join(', ') : 'Tidak ada titik gesekan dominan.'}</div>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-extrabold text-lumut-900">Proyeksi 7 Hari (mulai ${formatDateKey(selectedDate)})</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">${dayRows}</div>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-amber-50/80 border border-amber-300 space-y-1.5">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-sogan-700">Protokol Laku Penyeimbang</div>
+          <ul class="space-y-1 text-[11px] text-stone-700 leading-relaxed">
+            ${projection.protocol.map(p => `<li>• ${escapeHtml(p)}</li>`).join('')}
+          </ul>
+        </div>
+
+        ${member.gender === 'wanita' ? renderCycleCardHtml(member) : ''}
+      `;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderCycleCardHtml(member) {
+      const cycle = member.cycle || { enabled: false };
+      const phase = getCyclePhase(cycle, new Date());
+      if (!cycle.enabled) {
+        return `<div class="p-3 rounded-2xl bg-lontar-50 border border-dashed border-lontar-300 space-y-2">
+          <div class="text-[11px] font-extrabold text-lumut-900">Siklus (Opsional, Khusus Member Wanita)</div>
+          <p class="text-[10px] text-stone-500 leading-relaxed">Data disimpan lokal di perangkat, tidak dikirim ke mana pun, dan hanya dipakai untuk menyesuaikan intensitas aktivitas. Bukan diagnosis medis.</p>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="date" id="cycleLastStart" class="px-2 py-1.5 rounded-lg bg-white border border-lontar-300 text-[11px]">
+            <input type="number" id="cycleAvgLength" min="21" max="40" value="28" class="px-2 py-1.5 rounded-lg bg-white border border-lontar-300 text-[11px]" placeholder="Siklus (hari)">
+          </div>
+          <label class="flex items-start gap-2 text-[10px] text-stone-600">
+            <input type="checkbox" id="cycleConsent" class="mt-0.5 rounded">
+            <span>Saya setuju data disimpan lokal dan digunakan hanya untuk penyesuaian aktivitas.</span>
+          </label>
+          <button type="button" onclick="saveCycleSettings()" class="w-full py-2 rounded-xl bg-lumut-800 hover:bg-lumut-700 text-white text-[11px] font-bold">Aktifkan Pelacakan Siklus</button>
+        </div>`;
+      }
+      return `<div class="p-3 rounded-2xl bg-lontar-50 border border-lontar-200 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-extrabold text-lumut-900">Fase Siklus (Estimasi)</span>
+          <button type="button" onclick="disableCycleSettings()" class="text-[10px] font-bold text-rose-700 hover:underline">Matikan</button>
+        </div>
+        ${phase ? `<div class="text-xs font-bold text-sogan-700">${escapeHtml(phase.label)} • hari ke-${phase.day}</div>
+        <p class="text-[10px] text-stone-600 leading-relaxed">${escapeHtml(phase.hint)}</p>` : ''}
+        <p class="text-[9px] text-stone-400 italic">Estimasi untuk penyesuaian aktivitas, bukan diagnosis medis.</p>
+      </div>`;
+    }
+
     function renderVipDashboard() {
       const member = getActiveMember();
       if (!member) return;
@@ -4334,6 +5161,8 @@
       renderVipWorkspaceLists();
       renderVipBlueprintReport();
       renderVipCalendar();
+      renderVipHabits();
+      renderVipPartnerProjection();
       applyVipPanelLayout();
       if (window.lucide) lucide.createIcons();
     }
@@ -4468,7 +5297,9 @@
       const relasi = document.getElementById('memberModalRelasi')?.value || 'Pasangan';
       const birthDateStr = document.getElementById('memberModalBirth')?.value || '1993-05-12';
       const anchorMode = document.getElementById('memberModalAnchorMode')?.value || 'tilawah';
-      const fokus = document.getElementById('memberModalFokus')?.value || 'bisnis';
+      const peran = document.getElementById('memberModalPeran')?.value || 'lainnya';
+      const pekerjaan = document.getElementById('memberModalPekerjaan')?.value.trim() || '';
+      const gender = document.getElementById('memberModalGender')?.value || 'laki-laki';
       if (!nama) return;
 
       const newMember = {
@@ -4477,7 +5308,12 @@
         relasi,
         birthDateStr,
         anchorMode,
-        fokus,
+        peran,
+        pekerjaan,
+        gender,
+        priorityDimensions: [],
+        habits: [],
+        habitLogs: {},
         moodCheckins: {},
         monthlyGoals: [],
         weeklyMissions: [],
@@ -4503,7 +5339,9 @@
       const relasi = document.getElementById('memberModalRelasi')?.value || 'Pribadi';
       const birthDateStr = document.getElementById('memberModalBirth')?.value || '1993-05-12';
       const anchorMode = document.getElementById('memberModalAnchorMode')?.value || 'tilawah';
-      const fokus = document.getElementById('memberModalFokus')?.value || 'bisnis';
+      const peran = document.getElementById('memberModalPeran')?.value || 'lainnya';
+      const pekerjaan = document.getElementById('memberModalPekerjaan')?.value.trim() || '';
+      const gender = document.getElementById('memberModalGender')?.value || 'laki-laki';
       if (!nama) return;
 
       const newMember = {
@@ -4512,7 +5350,12 @@
         relasi,
         birthDateStr,
         anchorMode,
-        fokus,
+        peran,
+        pekerjaan,
+        gender,
+        priorityDimensions: [],
+        habits: [],
+        habitLogs: {},
         moodCheckins: {},
         monthlyGoals: [],
         weeklyMissions: [],
