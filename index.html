@@ -1020,7 +1020,7 @@
     <div class="bg-lontar-50 rounded-3xl max-w-md w-full border border-lontar-300 shadow-2xl overflow-hidden tab-fade">
       <div class="bg-kawung-pattern p-5 text-lontar-100 flex items-center justify-between">
         <div>
-          <h4 class="font-display text-base font-extrabold text-white">+ Tambah Profil Member / Keluarga</h4>
+          <h4 id="memberModalTitle" class="font-display text-base font-extrabold text-white">+ Tambah Profil Member / Keluarga</h4>
           <p id="memberQuotaModalSubtitle" class="text-[11px] text-amber-300 mt-0.5">Kuota Profil Paket Bulanan: 2 / 2 Terpakai</p>
         </div>
         <button type="button" onclick="closeAddMemberModal()" class="p-1.5 rounded-xl bg-lumut-900/60 text-lontar-200 hover:text-white">
@@ -1037,7 +1037,7 @@
           <span>Upgrade ke Sekali Bayar / Lifetime (Hingga 5 Profil)</span>
         </button>
       </div>
-      <form id="addMemberFormBody" onsubmit="submitNewMemberProfile(event)" class="p-5 space-y-3 text-xs">
+      <form id="addMemberFormBody" onsubmit="handleMemberModalSubmit(event)" class="p-5 space-y-3 text-xs">
         <div>
           <label class="block font-bold text-stone-700 mb-1">Nama Profil</label>
           <input type="text" id="memberModalNama" required placeholder="Contoh: Bima Sakti" class="w-full px-3.5 py-2 rounded-xl bg-white border border-lontar-300 text-sm">
@@ -1086,7 +1086,7 @@
             <option value="wanita">Wanita</option>
           </select>
         </div>
-        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-lumut-800 hover:bg-lumut-700 text-white font-bold text-sm">
+        <button type="submit" id="memberModalSubmitBtn" class="w-full py-2.5 px-4 rounded-xl bg-lumut-800 hover:bg-lumut-700 text-white font-bold text-sm">
           Simpan &amp; Sinkronkan Profil
         </button>
       </form>
@@ -1962,7 +1962,11 @@
       if (!Array.isArray(member.habits)) member.habits = [];
       if (!member.habitLogs || typeof member.habitLogs !== 'object') member.habitLogs = {};
       if (!Array.isArray(member.priorityDimensions)) member.priorityDimensions = [];
-      if (member.gender !== 'wanita' && member.gender !== 'laki-laki') member.gender = 'laki-laki';
+      if (member.gender !== 'wanita' && member.gender !== 'laki-laki') {
+        if (member.relasi === 'Pasangan') member.gender = 'wanita';
+        else if (member.id === 'm_ayu') member.gender = 'wanita';
+        else member.gender = 'laki-laki';
+      }
       if (typeof member.peran !== 'string') member.peran = 'lainnya';
       if (typeof member.pekerjaan !== 'string') member.pekerjaan = '';
       if (!member.partnerProfile || typeof member.partnerProfile !== 'object') member.partnerProfile = null;
@@ -5117,6 +5121,9 @@
                 <span>${escapeHtml(m.nama)}</span>
                 <span class="text-[10px] opacity-80">(${idx === 0 ? 'Utama' : escapeHtml(m.relasi)})</span>
               </button>
+              <button type="button" onclick="openEditMemberModal('${m.id}')" title="Edit data ${escapeHtml(m.nama)}" class="px-2 py-2 text-[11px] font-extrabold opacity-75 hover:opacity-100 ${isAct ? 'hover:bg-amber-300' : 'hover:bg-lumut-700'} transition">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
               ${canDelete ? `<button type="button" onclick="deleteSecondaryMemberProfile('${m.id}')" title="Hapus profil pendamping untuk membebaskan kuota" class="px-2 py-2 text-[11px] font-extrabold opacity-75 hover:opacity-100 hover:bg-rose-600 hover:text-white transition">&times;</button>` : ''}
             </div>
           `;
@@ -5249,13 +5256,94 @@
       showToast('Upgrade berhasil! Kuota profil meningkat menjadi maksimal 5 profil.');
     }
 
+    let memberEditId = null;
+
+    function openEditMemberModal(memberId) {
+      const m = (appState.members || []).find(x => x.id === memberId);
+      if (!m) return;
+      ensureHabitSchema(m);
+      memberEditId = memberId;
+
+      const titleEl = document.getElementById('memberModalTitle');
+      const submitEl = document.getElementById('memberModalSubmitBtn');
+      const subEl = document.getElementById('memberQuotaModalSubtitle');
+      const noticeEl = document.getElementById('memberQuotaLimitNotice');
+      const formEl = document.getElementById('addMemberFormBody');
+      if (titleEl) titleEl.textContent = 'Edit Profil Member';
+      if (submitEl) submitEl.textContent = 'Simpan Perubahan';
+      if (noticeEl) noticeEl.classList.add('hidden');
+      if (formEl) formEl.classList.remove('hidden');
+      if (subEl) subEl.textContent = 'Perubahan langsung tersinkron ke kalender & analisis.';
+
+      document.getElementById('memberModalNama').value = m.nama || '';
+      document.getElementById('memberModalRelasi').value = m.relasi || 'Pribadi';
+      document.getElementById('memberModalBirth').value = m.birthDateStr || '';
+      document.getElementById('memberModalAnchorMode').value = m.anchorMode || 'tilawah';
+      document.getElementById('memberModalPeran').value = m.peran || 'lainnya';
+      document.getElementById('memberModalPekerjaan').value = m.pekerjaan || '';
+      document.getElementById('memberModalGender').value = m.gender || 'laki-laki';
+
+      document.getElementById('addMemberModal')?.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function submitEditMemberProfile(e) {
+      e.preventDefault();
+      const m = (appState.members || []).find(x => x.id === memberEditId);
+      if (!m) { memberEditId = null; return; }
+      const nama = document.getElementById('memberModalNama')?.value.trim();
+      if (!nama) return;
+
+      m.nama = nama;
+      m.relasi = document.getElementById('memberModalRelasi')?.value || m.relasi;
+      m.birthDateStr = document.getElementById('memberModalBirth')?.value || m.birthDateStr;
+      m.anchorMode = document.getElementById('memberModalAnchorMode')?.value || m.anchorMode;
+      m.peran = document.getElementById('memberModalPeran')?.value || m.peran;
+      m.pekerjaan = document.getElementById('memberModalPekerjaan')?.value.trim() || '';
+      m.gender = document.getElementById('memberModalGender')?.value || m.gender;
+
+      saveState();
+      recordVipMemberActivity(`Edit profil ${nama}`);
+      memberEditId = null;
+      closeAddMemberModal();
+      renderVipDashboard();
+      renderAllCalendarViews();
+      showToast(`Profil ${nama} diperbarui.`);
+    }
+
+    function handleMemberModalSubmit(e) {
+      if (memberEditId) return submitEditMemberProfile(e);
+      return submitNewMemberProfile(e);
+    }
+
     function openAddMemberModal() {
+      memberEditId = null;
       const quota = getMemberProfileQuotaInfo();
       const subEl = document.getElementById('memberQuotaModalSubtitle');
       const noticeEl = document.getElementById('memberQuotaLimitNotice');
       const limitDescEl = document.getElementById('memberQuotaLimitDesc');
       const upgradeBtnEl = document.getElementById('btnUpgradeQuotaLifetime');
       const formEl = document.getElementById('addMemberFormBody');
+      const titleEl = document.getElementById('memberModalTitle');
+      const submitEl = document.getElementById('memberModalSubmitBtn');
+
+      if (titleEl) titleEl.textContent = '+ Tambah Profil Member / Keluarga';
+      if (submitEl) submitEl.textContent = 'Simpan & Sinkronkan Profil';
+
+      const namaEl = document.getElementById('memberModalNama');
+      const relasiEl = document.getElementById('memberModalRelasi');
+      const birthEl = document.getElementById('memberModalBirth');
+      const anchorEl = document.getElementById('memberModalAnchorMode');
+      const peranEl = document.getElementById('memberModalPeran');
+      const pekerjaanEl = document.getElementById('memberModalPekerjaan');
+      const genderEl = document.getElementById('memberModalGender');
+      if (namaEl) namaEl.value = '';
+      if (relasiEl) relasiEl.value = 'Pasangan';
+      if (birthEl) birthEl.value = '1995-04-18';
+      if (anchorEl) anchorEl.value = 'tilawah';
+      if (peranEl) peranEl.value = 'lainnya';
+      if (pekerjaanEl) pekerjaanEl.value = '';
+      if (genderEl) genderEl.value = 'laki-laki';
 
       if (subEl) {
         subEl.textContent = `Kuota Profil Paket ${quota.planName}: ${quota.used} / ${quota.max} Terpakai`;
@@ -5329,47 +5417,6 @@
       renderVipDashboard();
       renderAllCalendarViews();
       showToast(`Profil ${nama} ditambahkan (${appState.members.length}/${quota.max} kuota terpakai)!`);
-    }
-    function closeAddMemberModal() {
-      document.getElementById('addMemberModal')?.classList.add('hidden');
-    }
-    function submitNewMemberProfile(e) {
-      e.preventDefault();
-      const nama = document.getElementById('memberModalNama')?.value.trim();
-      const relasi = document.getElementById('memberModalRelasi')?.value || 'Pribadi';
-      const birthDateStr = document.getElementById('memberModalBirth')?.value || '1993-05-12';
-      const anchorMode = document.getElementById('memberModalAnchorMode')?.value || 'tilawah';
-      const peran = document.getElementById('memberModalPeran')?.value || 'lainnya';
-      const pekerjaan = document.getElementById('memberModalPekerjaan')?.value.trim() || '';
-      const gender = document.getElementById('memberModalGender')?.value || 'laki-laki';
-      if (!nama) return;
-
-      const newMember = {
-        id: 'm_' + Date.now(),
-        nama,
-        relasi,
-        birthDateStr,
-        anchorMode,
-        peran,
-        pekerjaan,
-        gender,
-        priorityDimensions: [],
-        habits: [],
-        habitLogs: {},
-        moodCheckins: {},
-        monthlyGoals: [],
-        weeklyMissions: [],
-        notes: []
-      };
-      appState.members.push(newMember);
-      appState.activeMemberId = newMember.id;
-      appState.isVipLoggedIn = true;
-      saveState();
-
-      closeAddMemberModal();
-      renderVipDashboard();
-      renderAllCalendarViews();
-      showToast(`Profil ${nama} berhasil ditambahkan & disinkronkan!`);
     }
 
     function openKamusModal(highlightKey) {
