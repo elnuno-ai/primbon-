@@ -1064,9 +1064,17 @@
       </div>
       <div class="p-5 space-y-3 text-xs">
         <p class="text-stone-700 leading-relaxed">Akses sekali bayar (<strong>Rp 19.000</strong>) untuk membuka seluruh analisis <strong>Arus Rezeki (Siklus 7)</strong>, <strong>Sandang Pangan (Siklus 5)</strong>, <strong>Tata Peran (Siklus 4)</strong>, dan <strong>Sintesis Elemen</strong> tanpa wajib berlangganan VIP bulanan.</p>
-        <button type="button" onclick="confirmUnlockSinergiPass()" class="w-full py-3 px-4 rounded-xl bg-sogan-600 hover:bg-sogan-700 text-white font-extrabold text-sm">
-          Konfirmasi &amp; Buka Akses Sekarang
+        <div>
+          <label for="sinergiUnlockEmail" class="block font-bold text-stone-700 mb-1">Email / No. WhatsApp Pembeli</label>
+          <input type="text" id="sinergiUnlockEmail" placeholder="Sama dengan email/WA saat bayar di Lynk.id" class="w-full px-3 py-2 rounded-xl bg-white border border-lontar-300 text-xs focus:outline-none focus:ring-2 focus:ring-sogan-600">
+        </div>
+        <button type="button" onclick="startSinergiUnlockPayment()" class="w-full py-3 px-4 rounded-xl bg-sogan-600 hover:bg-sogan-700 text-white font-extrabold text-sm">
+          Bayar Rp 19.000 via Lynk.id
         </button>
+        <button type="button" id="btnCheckSinergiUnlock" onclick="checkSinergiUnlockStatus()" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-lontar-200 text-lumut-900 border border-lontar-300 font-bold text-xs transition">
+          Sudah Bayar? Cek Akses Sekarang
+        </button>
+        <p class="text-[10px] text-stone-500 leading-relaxed">Setelah pembayaran berhasil di Lynk.id, klik "Cek Akses" atau login ulang dengan akun yang sama.</p>
       </div>
     </div>
   </div>
@@ -1762,6 +1770,27 @@
      */
     const STORAGE_KEY = 'pawukon_kalpa_vip_v5';
     const VIP_API_ENDPOINT = '/api/vip-sync';
+    const LYNK_CHECKOUT_LINKS = {
+      bulanan: 'https://lynk.id/dgtaliz/qv1wvoj5yjqk/checkout',
+      sekali_bayar: 'https://lynk.id/dgtaliz/elnml1ln49l4/checkout',
+      sinergi: 'https://lynk.id/dgtaliz/5dlednrnxx8r/checkout'
+    };
+
+    function openLynkCheckout(planKey, options = {}) {
+      const url = LYNK_CHECKOUT_LINKS[planKey] || LYNK_CHECKOUT_LINKS.bulanan;
+      if (!url) return null;
+      if (options.sameTab) {
+        window.location.href = url;
+        return url;
+      }
+      const win = window.open(url, '_blank');
+      if (win) {
+        try { win.opener = null; } catch (e) {}
+      } else if (options.fallbackToLocation !== false) {
+        window.location.href = url;
+      }
+      return url;
+    }
     const TODAY_DATE = new Date(); // Menggunakan tanggal sistem hari ini secara dinamis
     let selectedDate = new Date(TODAY_DATE.getFullYear(), TODAY_DATE.getMonth(), TODAY_DATE.getDate());
     let viewYear = TODAY_DATE.getFullYear();
@@ -2728,8 +2757,45 @@
         return;
       }
 
-      const isLifetime = planType === 'sekali_bayar';
-      const amount = isLifetime ? 149000 : 29000;
+      const apiMember = apiRes.data?.member || null;
+      const apiPaymentStatus = String(apiMember?.payment_status || 'active').trim().toLowerCase();
+      const apiActive = apiRes.ok && Boolean(apiMember) && !apiRes.data?.paymentRequired && ['active', 'lunas', 'paid', 'settled', 'success'].includes(apiPaymentStatus);
+      const apiPendingPayment = apiRes.ok && Boolean(apiMember) && !apiActive;
+      const offlineFallback = !apiRes.ok && (apiRes.offline || apiRes.status === 404 || apiRes.status === 405);
+
+      if (apiPendingPayment) {
+        const pendingAdminData = getAdminData();
+        if (!Array.isArray(pendingAdminData.vipMembersRegistry)) pendingAdminData.vipMembersRegistry = [];
+        pendingAdminData.vipMembersRegistry.unshift({
+          id: apiMember.id || ('acc_' + Date.now()),
+          nama,
+          email,
+          pin,
+          birthDateStr,
+          anchorMode,
+          planType: apiMember.plan_type || planType,
+          planLabel: planType === 'sekali_bayar' ? 'Sekali Bayar / Lifetime (Rp 149.000)' : 'Bulanan (Rp 29.000/bln)',
+          amount: planType === 'sekali_bayar' ? 149000 : 29000,
+          paymentStatus: 'Menunggu Pembayaran',
+          registeredAt: formatDateKey(TODAY_DATE),
+          lastActiveAt: formatDateKey(TODAY_DATE),
+          activityCount: 1,
+          lastActivityNote: `Menunggu pembayaran Lynk.id (${planType === 'sekali_bayar' ? 'Lifetime' : 'Bulanan'})`
+        });
+        saveAdminData(pendingAdminData);
+        openLynkCheckout(planType);
+        showToast('Akun dibuat. Selesaikan pembayaran di Lynk.id, lalu login kembali dengan email/WA & PIN Anda.');
+        return;
+      }
+
+      if (!apiActive && !offlineFallback) {
+        showToast(apiRes.data?.error || 'Registrasi gagal. Coba lagi atau hubungi admin.');
+        return;
+      }
+
+      const effectivePlanType = apiActive && apiMember?.plan_type ? apiMember.plan_type : planType;
+      const isLifetime = effectivePlanType === 'sekali_bayar';
+      const amount = apiActive && apiMember?.amount_paid ? Number(apiMember.amount_paid) : (isLifetime ? 149000 : 29000);
       const planLabel = isLifetime ? 'Sekali Bayar / Lifetime (Rp 149.000)' : 'Bulanan (Rp 29.000/bln)';
       const todayKey = formatDateKey(TODAY_DATE);
 
@@ -2743,7 +2809,7 @@
         pin,
         birthDateStr,
         anchorMode,
-        planType,
+        planType: effectivePlanType,
         planLabel,
         amount,
         paymentStatus: 'Lunas',
@@ -2775,12 +2841,12 @@
       appState.isVipLoggedIn = true;
       appState.viewMode = 'vip';
       appState.vipAccount = { ...accountRecord, syncToken: apiRes.data?.syncToken || null };
-      if (isLifetime) appState.hasSinergiUnlock = true;
+      if (isLifetime || (apiActive && apiMember?.has_sinergi_unlock)) appState.hasSinergiUnlock = true;
       saveState();
 
       closeVipAuthModal();
       switchTab('vip');
-      if (apiRes.ok) {
+      if (apiActive) {
         showToast(`Selamat datang ${nama}! Akun VIP tersimpan di Supabase & aktif.`);
       } else {
         showToast(`Selamat datang ${nama}! Akun aktif (tersimpan di perangkat).`);
@@ -2865,6 +2931,11 @@
         closeVipAuthModal();
         switchTab('vip');
         showToast(`Selamat datang kembali, ${dbMember.customer_name}! Data tersinkron dari Supabase.`);
+        return;
+      }
+
+      if (apiRes.status === 403 && apiRes.data?.code === 'PAYMENT_PENDING') {
+        showToast(apiRes.data?.error || 'Pembayaran belum diterima. Selesaikan pembayaran di Lynk.id lalu login kembali.');
         return;
       }
 
@@ -6062,18 +6133,66 @@
     }
 
     function openUnlockSinergiModal() {
+      const emailInput = document.getElementById('sinergiUnlockEmail');
+      if (emailInput && !emailInput.value.trim()) {
+        let pendingEmail = '';
+        try { pendingEmail = localStorage.getItem('pawukon_kalpa_sinergi_email') || ''; } catch (e) {}
+        emailInput.value = (appState && appState.vipAccount && appState.vipAccount.email) || pendingEmail || '';
+      }
       document.getElementById('unlockSinergiModal')?.classList.remove('hidden');
       if (window.lucide) lucide.createIcons();
     }
     function closeUnlockSinergiModal() {
       document.getElementById('unlockSinergiModal')?.classList.add('hidden');
     }
+    function startSinergiUnlockPayment() {
+      const emailInput = document.getElementById('sinergiUnlockEmail');
+      const identifier = emailInput ? emailInput.value.trim() : '';
+      if (!identifier) {
+        showToast('Masukkan email/No. WhatsApp pembeli terlebih dahulu.');
+        if (emailInput) emailInput.focus();
+        return;
+      }
+      try { localStorage.setItem('pawukon_kalpa_sinergi_email', identifier); } catch (e) {}
+      openLynkCheckout('sinergi');
+      showToast('Membuka halaman pembayaran Rp 19.000 di Lynk.id...');
+    }
+    async function checkSinergiUnlockStatus() {
+      const emailInput = document.getElementById('sinergiUnlockEmail');
+      const identifier = emailInput ? emailInput.value.trim() : '';
+      if (!identifier) {
+        showToast('Masukkan email/No. WhatsApp pembeli terlebih dahulu.');
+        if (emailInput) emailInput.focus();
+        return;
+      }
+      const btn = document.getElementById('btnCheckSinergiUnlock');
+      const origBtnHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Memeriksa pembayaran...';
+      }
+      try { localStorage.setItem('pawukon_kalpa_sinergi_email', identifier); } catch (e) {}
+      const res = await callVipCloudApi('check-sinergi', { email: identifier });
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = origBtnHtml;
+      }
+      if (!res.ok) {
+        showToast(res.data?.error || (res.offline ? 'Tidak dapat terhubung ke server. Coba lagi saat online.' : 'Gagal memeriksa status pembayaran.'));
+        return;
+      }
+      if (res.data?.unlocked) {
+        appState.hasSinergiUnlock = true;
+        saveState();
+        closeUnlockSinergiModal();
+        calculateJodoh();
+        showToast('Pembayaran terverifikasi! Akses 4 Dimensi Sinergi terbuka.');
+      } else {
+        showToast('Pembayaran belum ditemukan. Pastikan email/WA sama dengan data pembayaran di Lynk.id.');
+      }
+    }
     function confirmUnlockSinergiPass() {
-      appState.hasSinergiUnlock = true;
-      saveState();
-      closeUnlockSinergiModal();
-      calculateJodoh();
-      showToast('Akses Lengkap 4 Dimensi Sinergi berhasil dibuka!');
+      startSinergiUnlockPayment();
     }
     function lockSinergiPassForTesting() {
       appState.hasSinergiUnlock = false;
