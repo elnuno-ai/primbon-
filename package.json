@@ -1,0 +1,12 @@
+{
+  "name": "primbon",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0"
+  },
+  "scripts": {
+    "test:health": "node tests/health.test.mjs && node tests/health.connected.test.mjs",
+    "test": "node tests/health.test.mjs && node tests/health.connected.test.mjs"
+  }
+}
