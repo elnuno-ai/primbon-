@@ -11,8 +11,8 @@ function normalizeSupabaseUrl(raw) {
 }
 
 const supabase = createClient(
-	normalizeSupabaseUrl(process.env.SUPABASE_URL || ''),
-	process.env.SUPABASE_SERVICE_ROLE_KEY
+	normalizeSupabaseUrl(process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || ''),
+	process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || ''
 );
 
 const PAYMENT_TABLE_MIGRATION_ERROR = 'Tabel lynk_payments belum ada di Supabase. Jalankan migration SQL di docs/SETUP-SUPABASE-LYNK.md.';
