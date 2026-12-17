@@ -1,5 +1,6 @@
 import assert from 'node:assert';
 import { normalizeSupabaseUrl, maskSecret, missingEnv, envDiagnostics, REQUIRED_ENV } from '../api/_lib/env.js';
+import { supabaseHeaders } from '../api/_lib/supabase.js';
 
 function mockRes() {
 	return {
@@ -69,6 +70,18 @@ await test('envDiagnostics flags extra path without leaking values', () => {
 	assert.strictEqual(d.LYNK_WEBHOOK_SECRET, 'set');
 	assert.ok(!JSON.stringify(d).includes('service-role-key-123'));
 	clearEnv();
+});
+
+await test('supabaseHeaders: secret key baru hanya di apikey; legacy JWT tetap Bearer', () => {
+	process.env.SUPABASE_SERVICE_ROLE_KEY = 'sb_secret_contoh123';
+	const modern = supabaseHeaders();
+	assert.strictEqual(modern.apikey, 'sb_secret_contoh123');
+	assert.strictEqual(modern.Authorization, undefined);
+	process.env.SUPABASE_SERVICE_ROLE_KEY = 'eyJlegacy.jwt.key';
+	const legacy = supabaseHeaders();
+	assert.strictEqual(legacy.apikey, 'eyJlegacy.jwt.key');
+	assert.strictEqual(legacy.Authorization, 'Bearer eyJlegacy.jwt.key');
+	delete process.env.SUPABASE_SERVICE_ROLE_KEY;
 });
 
 const { default: health } = await import('../api/health.js');

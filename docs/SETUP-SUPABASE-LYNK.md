@@ -45,6 +45,16 @@ ALLOWED_ORIGIN=https://primbon-two.vercel.app
 
 `SUPABASE_URL` harus basis URL saja (tanpa `/rest/v1` dan tanpa slash di akhir). Kode juga menormalkan URL otomatis.
 
+`SUPABASE_SERVICE_ROLE_KEY` bisa memakai **secret key baru** (`sb_secret_...`) maupun legacy `service_role` JWT (`eyJ...`). Kode sudah menangani keduanya (secret key baru hanya dikirim lewat header `apikey`, bukan `Authorization: Bearer`).
+
+Jika `/api/health` masih menampilkan `permission denied for table ...`, pastikan grant tabel untuk `service_role` di Supabase:
+
+```sql
+grant usage on schema public to service_role;
+grant all privileges on all tables in schema public to service_role;
+grant all privileges on all sequences in schema public to service_role;
+```
+
 ## 3. Struktur file
 
 ```

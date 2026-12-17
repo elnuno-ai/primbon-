@@ -8,14 +8,16 @@ export function supabaseBaseUrl() {
 
 export function supabaseHeaders(extra) {
 	const key = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
-	return Object.assign(
-		{
-			apikey: key,
-			Authorization: `Bearer ${key}`,
-			'Content-Type': 'application/json'
-		},
-		extra || {}
-	);
+	const base = {
+		apikey: key,
+		'Content-Type': 'application/json'
+	};
+	// Secret/publishable keys baru (sb_secret_..., sb_publishable_...) bukan JWT:
+	// kirim hanya di header apikey, jangan di Authorization: Bearer.
+	if (key && !/^sb_(secret|publishable)_/i.test(key)) {
+		base.Authorization = `Bearer ${key}`;
+	}
+	return Object.assign(base, extra || {});
 }
 
 export async function supabaseRest(path, options = {}) {

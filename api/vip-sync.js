@@ -10,10 +10,23 @@ function normalizeSupabaseUrl(raw) {
 	return url;
 }
 
-const supabase = createClient(
-	normalizeSupabaseUrl(process.env.SUPABASE_URL || ''),
-	process.env.SUPABASE_SERVICE_ROLE_KEY
-);
+function createSupabaseAdminClient() {
+	const key = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+	const supabaseFetch = (input, init = {}) => {
+		if (!/^sb_(secret|publishable)_/i.test(key)) return fetch(input, init);
+		const headers = new Headers(init.headers || (input instanceof Request ? input.headers : undefined));
+		const auth = headers.get('authorization');
+		if (auth && /^bearer\s+sb_/i.test(auth)) headers.delete('authorization');
+		return fetch(input, { ...init, headers });
+	};
+	return createClient(
+		normalizeSupabaseUrl(process.env.SUPABASE_URL || ''),
+		key,
+		{ global: { fetch: supabaseFetch } }
+	);
+}
+
+const supabase = createSupabaseAdminClient();
 
 function hashPin(pin) {
 	return crypto.createHash('sha256').update(String(pin)).digest('hex');
