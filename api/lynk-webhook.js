@@ -64,6 +64,16 @@ function buildAmountVariants(raw) {
 	return [...variants].filter(Boolean);
 }
 
+function buildSignatureAmountVariants(messageData) {
+	const totals = messageData && messageData.totals ? messageData.totals : {};
+	const sources = [totals.grandTotal, totals.customerPay, totals.totalPrice, messageData && messageData.amount];
+	const variants = new Set();
+	for (const source of sources) {
+		for (const variant of buildAmountVariants(source)) variants.add(variant);
+	}
+	return [...variants];
+}
+
 function buildIdentityCandidates(email, phone) {
 	const candidates = new Set();
 	const add = (value) => {
@@ -197,7 +207,7 @@ export default async function handler(req, res) {
 		return res.status(401).json({ error: 'Header X-Lynk-Signature tidak ditemukan' });
 	}
 
-	const signatureVariants = buildAmountVariants(amountRaw).map(amountVariant => sha256Hex(amountVariant + refId + messageId + secret));
+	const signatureVariants = buildSignatureAmountVariants(md).map(amountVariant => sha256Hex(amountVariant + refId + messageId + secret));
 	if (!signatureVariants.some(candidate => safeEqualHex(candidate, receivedSignature))) {
 		return res.status(401).json({ error: 'Signature X-Lynk-Signature tidak valid' });
 	}

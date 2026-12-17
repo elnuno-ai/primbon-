@@ -72,6 +72,23 @@ await test('envDiagnostics flags extra path without leaking values', () => {
 	clearEnv();
 });
 
+await test('envDiagnostics membaca role JWT service_role vs anon', () => {
+	clearEnv();
+	const makeJwt = (role) => {
+		const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
+		const payload = Buffer.from(JSON.stringify({ role, iss: 'supabase' })).toString('base64url');
+		return `${header}.${payload}.signature-rahasia`;
+	};
+	process.env.SUPABASE_SERVICE_ROLE_KEY = makeJwt('service_role');
+	const service = envDiagnostics();
+	assert.strictEqual(service.SUPABASE_SERVICE_ROLE_KEY_type, 'jwt');
+	assert.strictEqual(service.SUPABASE_SERVICE_ROLE_KEY_jwt_role, 'service_role');
+	assert.ok(!JSON.stringify(service).includes('signature-rahasia'));
+	process.env.SUPABASE_SERVICE_ROLE_KEY = makeJwt('anon');
+	assert.strictEqual(envDiagnostics().SUPABASE_SERVICE_ROLE_KEY_jwt_role, 'anon');
+	clearEnv();
+});
+
 await test('supabaseHeaders: secret key baru hanya di apikey; legacy JWT tetap Bearer', () => {
 	process.env.SUPABASE_SERVICE_ROLE_KEY = 'sb_secret_contoh123';
 	const modern = supabaseHeaders();

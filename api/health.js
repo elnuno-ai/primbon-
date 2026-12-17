@@ -15,6 +15,12 @@ function hintForStatus(status, error) {
 	if (/Invalid path specified in request URL/i.test(message)) {
 		return 'Path REST tidak valid. Biasanya SUPABASE_URL berisi "/rest/v1" atau garis miring berlebih. Gunakan https://<ref>.supabase.co saja.';
 	}
+	if (/permission denied for (table|schema|relation)/i.test(message)) {
+		return 'Grant untuk role service_role belum lengkap. Jalankan SQL grant di docs/SETUP-SUPABASE-LYNK.md (schema public, semua tabel).';
+	}
+	if (status === 401 && /Invalid API key/i.test(message)) {
+		return 'API key ditolak Supabase. Coba legacy service_role JWT (eyJ...) atau pastikan secret key valid.';
+	}
 	if (status === 401 || status === 403) {
 		return 'Key ditolak. Pastikan memakai SERVICE ROLE KEY, bukan anon key.';
 	}
@@ -124,6 +130,12 @@ export default async function handler(req, res) {
 			tables.filter((t) => t.hint).map((t) => t.hint).concat(write && write.hint ? [write.hint] : [])
 		)
 	];
+	if (env.SUPABASE_SERVICE_ROLE_KEY_jwt_role && env.SUPABASE_SERVICE_ROLE_KEY_jwt_role !== 'service_role') {
+		hints.push(`JWT di SUPABASE_SERVICE_ROLE_KEY memiliki role "${env.SUPABASE_SERVICE_ROLE_KEY_jwt_role}", bukan "service_role". Salin key service_role dari Supabase → Settings → API Keys → Legacy.`);
+	}
+	if (env.SUPABASE_SERVICE_ROLE_KEY_type === 'publishable_key') {
+		hints.push('SUPABASE_SERVICE_ROLE_KEY berisi publishable key; gunakan secret key atau legacy service_role JWT.');
+	}
 
 	let verdict = 'terhubung';
 	if (!allTablesOk) verdict = 'env terpasang, tetapi tabel/izin bermasalah';
