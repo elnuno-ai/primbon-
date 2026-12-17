@@ -5,9 +5,16 @@
 Jalankan di Supabase → SQL Editor:
 
 ```sql
--- State VIP + kolom sinkronisasi
+-- State VIP + kolom sinkronisasi + masa aktif bulanan
 alter table public.vip_members
   add column if not exists state_json jsonb not null default '{}'::jsonb;
+alter table public.vip_members
+  add column if not exists plan_expires_at timestamptz;
+
+-- Opsional: beri masa aktif 30 hari untuk akun bulanan aktif lama yang belum punya expiry
+-- update public.vip_members
+-- set plan_expires_at = now() + interval '30 days'
+-- where plan_type = 'bulanan' and payment_status = 'active' and plan_expires_at is null;
 
 -- Log pembayaran Lynk + klaim pembayaran sebelum akun dibuat
 create table if not exists public.lynk_payments (
@@ -97,8 +104,13 @@ Link checkout Lynk:
 
 1. Register di aplikasi → akun dibuat dengan status `pending` → link checkout Lynk terbuka sesuai paket.
 2. Setelah bayar, webhook mengubah `payment_status` menjadi `active` (dan `has_sinergi_unlock` untuk lifetime/sinergi).
+   - **Bulanan:** mengisi `plan_expires_at = waktu bayar + 30 hari`; pembayaran berikutnya memperpanjang 30 hari dari expiry yang masih aktif (atau dari waktu bayar jika sudah lewat).
+   - **Lifetime:** `plan_expires_at = null`, `has_sinergi_unlock = true`.
 3. User login dengan email/WA + PIN → akun aktif; jika bayar lebih dulu baru daftar, klaim di `lynk_payments` otomatis diterapkan.
+   - Jika `plan_type = 'bulanan'` dan `plan_expires_at` sudah lewat, login ditolak dengan kode `SUBSCRIPTION_EXPIRED` dan user diarahkan memperpanjang lewat tombol **Perpanjang Langganan Bulanan (Rp 29.000)** / **Perpanjang 30 Hari**.
+   - Akun bulanan lama tanpa `plan_expires_at` tetap bisa login (dianggap tanpa expiry sampai diperpanjang).
 4. Sinergi Rp 19.000: isi email/WA di modal 4 Dimensi → bayar → klik **Cek Akses**.
+   - Produk Lynk yang terdeteksi: judul mengandung `bulanan/monthly/langganan/perpanjangan/member vip` (Rp 29.000), `lifetime/sekali bayar` (Rp 149.000), atau `sinergi` (Rp 19.000).
 
 ## 6. Sync state VIP
 

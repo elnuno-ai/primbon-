@@ -29,6 +29,17 @@ function createSupabaseAdminClient() {
 const supabase = createSupabaseAdminClient();
 
 const PAYMENT_TABLE_MIGRATION_ERROR = 'Tabel lynk_payments belum ada di Supabase. Jalankan migration SQL di docs/SETUP-SUPABASE-LYNK.md.';
+const BULANAN_PERIOD_DAYS = 30;
+
+function monthlyExpiryFrom(paidAtValue, currentExpiryValue) {
+	const now = Date.now();
+	const currentExpiry = currentExpiryValue ? new Date(currentExpiryValue).getTime() : NaN;
+	const paidAt = paidAtValue ? new Date(paidAtValue).getTime() : now;
+	const base = Number.isFinite(currentExpiry) && currentExpiry > now
+		? currentExpiry
+		: (Number.isFinite(paidAt) ? paidAt : now);
+	return new Date(base + BULANAN_PERIOD_DAYS * 24 * 60 * 60 * 1000).toISOString();
+}
 
 function sha256Hex(value) {
 	return crypto.createHash('sha256').update(String(value)).digest('hex');
@@ -108,6 +119,7 @@ function detectEntitlement(items, amountRaw) {
 	if (/lifetime|sekali\s*bayar|selamanya/.test(titles)) return 'vip_lifetime';
 	if (/sinergi/.test(titles) && !/\bvip\b|bulanan|monthly|langganan/.test(titles)) return 'sinergi';
 	if (/bulanan|monthly|langganan|perpanjangan/.test(titles)) return 'vip_bulanan';
+	if (/\b30\s*hari\b|\b1\s*bulan\b|member\s*vip|vip\s*member/.test(titles)) return 'vip_bulanan';
 
 	const prices = safeItems
 		.map(item => Number(String(item && item.price !== undefined ? item.price : '').replace(/[^\d.]/g, '')))
@@ -143,7 +155,7 @@ async function findVipMemberByIdentities(identifiers) {
 	return null;
 }
 
-async function applyEntitlementToMember(member, entitlement) {
+async function applyEntitlementToMember(member, entitlement, paidAt) {
 	const currentPlan = String(member.plan_type || 'bulanan').toLowerCase();
 	let updates = {};
 	if (entitlement === 'vip_lifetime') {
@@ -152,24 +164,37 @@ async function applyEntitlementToMember(member, entitlement) {
 			payment_status: 'active',
 			has_sinergi_unlock: true,
 			amount_paid: 149000,
-			max_profiles: 5
+			max_profiles: 5,
+			plan_expires_at: null
 		};
 	} else if (entitlement === 'vip_bulanan') {
 		updates = {
 			plan_type: currentPlan === 'sekali_bayar' ? 'sekali_bayar' : 'bulanan',
 			payment_status: 'active',
 			amount_paid: 29000,
-			max_profiles: currentPlan === 'sekali_bayar' ? 5 : 2
+			max_profiles: currentPlan === 'sekali_bayar' ? 5 : 2,
+			plan_expires_at: currentPlan === 'sekali_bayar'
+				? member.plan_expires_at || null
+				: monthlyExpiryFrom(paidAt, member.plan_expires_at)
 		};
 	} else if (entitlement === 'sinergi') {
 		updates = { has_sinergi_unlock: true };
 	}
 
 	if (Object.keys(updates).length === 0) return false;
-	const { error } = await supabase
+	let { error } = await supabase
 		.from('vip_members')
 		.update(updates)
 		.eq('email', member.email);
+	if (error && /plan_expires_at/i.test(String(error.message || '')) && Object.prototype.hasOwnProperty.call(updates, 'plan_expires_at')) {
+		const fallbackUpdates = { ...updates };
+		delete fallbackUpdates.plan_expires_at;
+		const retry = await supabase
+			.from('vip_members')
+			.update(fallbackUpdates)
+			.eq('email', member.email);
+		error = retry.error;
+	}
 	if (error) throw error;
 	return true;
 }
@@ -250,7 +275,7 @@ export default async function handler(req, res) {
 		const member = await findVipMemberByIdentities(identifiers);
 		let applied = false;
 		if (member) {
-			applied = await applyEntitlementToMember(member, entitlement);
+			applied = await applyEntitlementToMember(member, entitlement, md.createdAt);
 			const { error: claimError } = await supabase
 				.from('lynk_payments')
 				.update({ applied_at: new Date().toISOString(), applied_email: member.email })

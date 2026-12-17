@@ -848,9 +848,12 @@
                 <span>Masuk ke Akun Member VIP</span>
               </button>
 
-              <div class="pt-2 border-t border-lontar-200">
+              <div class="pt-2 border-t border-lontar-200 space-y-2">
                 <button type="button" onclick="quickDemoVipLogin()" class="w-full py-2 px-3 rounded-xl bg-lontar-200 hover:bg-lontar-300 text-lumut-900 font-bold text-[11px] transition">
                   Masuk Cepat dengan Akun Demo (Raka Pratama • Bulanan)
+                </button>
+                <button type="button" onclick="renewVipMonthly()" class="w-full py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 font-bold text-[11px] transition">
+                  Perpanjang Langganan Bulanan (Rp 29.000)
                 </button>
               </div>
             </form>
@@ -1791,6 +1794,16 @@
       }
       return url;
     }
+
+    function renewVipMonthly() {
+      const emailInput = document.getElementById('loginVipEmail');
+      const identifier = (emailInput ? emailInput.value.trim() : '') || (appState && appState.vipAccount ? appState.vipAccount.email : '');
+      if (identifier) {
+        try { localStorage.setItem('pawukon_kalpa_renew_email', identifier); } catch (e) {}
+      }
+      showToast('Membuka perpanjangan bulanan Rp 29.000. Gunakan email/WA yang sama, lalu login ulang setelah bayar.');
+      openLynkCheckout('bulanan');
+    }
     const TODAY_DATE = new Date(); // Menggunakan tanggal sistem hari ini secara dinamis
     let selectedDate = new Date(TODAY_DATE.getFullYear(), TODAY_DATE.getMonth(), TODAY_DATE.getDate());
     let viewYear = TODAY_DATE.getFullYear();
@@ -2537,6 +2550,11 @@
       const isLifetime = Boolean(appState.vipAccount && appState.vipAccount.planType === 'sekali_bayar');
       const planLabel = isLifetime ? 'Sekali Bayar / Lifetime' : 'Bulanan';
       const acctEmail = appState.vipAccount?.email || '-';
+      const planExpiresAt = appState.vipAccount?.planExpiresAt || null;
+      const planExpiresDate = planExpiresAt ? new Date(planExpiresAt) : null;
+      const planExpiryLabel = !isLifetime && planExpiresDate && !isNaN(planExpiresDate.getTime())
+        ? planExpiresDate.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' })
+        : '';
       const family = member.geblakRecords || [];
       const familyHtml = family.length ? family.map(gb => {
         const isSehat = gb.type === 'sehat';
@@ -2631,9 +2649,12 @@
         <div class="bg-white rounded-3xl p-5 border border-lontar-300 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="text-xs">
             <div class="font-display font-extrabold text-lumut-900">Status Paket VIP Aktif</div>
-            <div class="text-stone-600 mt-0.5">${planLabel}${isLifetime ? ' • Akses penuh selamanya' : ' • Perpanjangan 30 hari'} • ${escapeHtml(acctEmail)}</div>
+            <div class="text-stone-600 mt-0.5">${planLabel}${planExpiryLabel ? ` • Aktif sampai ${planExpiryLabel}` : (isLifetime ? ' • Akses penuh selamanya' : ' • Perpanjangan 30 hari')} • ${escapeHtml(acctEmail)}</div>
           </div>
-          <button type="button" onclick="signOutVipToPublicMode()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition shrink-0">Keluar (Sign Out)</button>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            ${!isLifetime ? `<button type="button" onclick="renewVipMonthly()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Perpanjang 30 Hari</button>` : ''}
+            <button type="button" onclick="signOutVipToPublicMode()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">Keluar (Sign Out)</button>
+          </div>
         </div>
       `;
       updateVipCloudSyncBadge();
@@ -2813,6 +2834,7 @@
         planLabel,
         amount,
         paymentStatus: 'Lunas',
+        planExpiresAt: apiMember?.plan_expires_at || null,
         registeredAt: todayKey,
         lastActiveAt: todayKey,
         activityCount: 1,
@@ -2910,6 +2932,7 @@
           planLabel: isLifetime ? 'Sekali Bayar / Lifetime (Rp 149.000)' : 'Bulanan (Rp 29.000/bln)',
           amount: Number(dbMember.amount_paid) || (isLifetime ? 149000 : 29000),
           paymentStatus: 'Lunas',
+          planExpiresAt: dbMember.plan_expires_at || null,
           registeredAt: (dbMember.created_at || todayKey).slice(0, 10),
           lastActiveAt: todayKey,
           activityCount: 1,
@@ -2931,6 +2954,11 @@
         closeVipAuthModal();
         switchTab('vip');
         showToast(`Selamat datang kembali, ${dbMember.customer_name}! Data tersinkron dari Supabase.`);
+        return;
+      }
+
+      if (apiRes.status === 403 && apiRes.data?.code === 'SUBSCRIPTION_EXPIRED') {
+        showToast(apiRes.data?.error || 'Langganan bulanan sudah berakhir. Silakan perpanjang 30 hari.');
         return;
       }
 
@@ -5623,7 +5651,12 @@
 
       const planBadge = document.getElementById('vipPlanStatusBadge');
       if (planBadge) {
-        planBadge.textContent = isLifetime ? 'Paket: Lifetime' : 'Paket: Bulanan';
+        const expiryRaw = appState && appState.vipAccount ? appState.vipAccount.planExpiresAt : null;
+        const expiryDate = expiryRaw ? new Date(expiryRaw) : null;
+        const expiryShort = !isLifetime && expiryDate && !isNaN(expiryDate.getTime())
+          ? expiryDate.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: '2-digit', timeZone: 'Asia/Jakarta' })
+          : '';
+        planBadge.textContent = isLifetime ? 'Paket: Lifetime' : (expiryShort ? `Bulanan s/d ${expiryShort}` : 'Paket: Bulanan');
         planBadge.className = isLifetime
           ? 'px-2.5 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-[11px] font-extrabold'
           : 'px-2.5 py-1 rounded-xl bg-amber-400/20 text-amber-300 border border-amber-400/40 text-[11px] font-extrabold';

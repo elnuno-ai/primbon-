@@ -72,6 +72,13 @@ function isMissingStateColumn(error) {
 
 const STATE_COLUMN_MIGRATION_ERROR = 'Kolom state_json belum ada di tabel vip_members. Jalankan migration SQL di docs/SETUP-SUPABASE-LYNK.md.';
 const PAYMENT_TABLE_MIGRATION_ERROR = 'Tabel lynk_payments belum ada di Supabase. Jalankan migration SQL di docs/SETUP-SUPABASE-LYNK.md.';
+const BULANAN_PERIOD_DAYS = 30;
+
+function monthlyExpiryFrom(paidAtValue) {
+	const paidAt = paidAtValue ? new Date(paidAtValue).getTime() : Date.now();
+	const base = Number.isFinite(paidAt) ? paidAt : Date.now();
+	return new Date(base + BULANAN_PERIOD_DAYS * 24 * 60 * 60 * 1000).toISOString();
+}
 
 function isMissingPaymentTable(error) {
 	if (!error) return false;
@@ -197,6 +204,7 @@ export default async function handler(req, res) {
 			let hasSinergi = sinergiClaims.length > 0;
 			let maxProfiles = requestedPlanType === 'sekali_bayar' ? 5 : 2;
 			let paymentStatus = 'pending';
+			let planExpiresAt = null;
 
 			if (vipClaim) {
 				paymentStatus = 'active';
@@ -205,29 +213,45 @@ export default async function handler(req, res) {
 					amountPaid = 149000;
 					hasSinergi = true;
 					maxProfiles = 5;
+					planExpiresAt = null;
 				} else {
 					planType = 'bulanan';
 					amountPaid = 29000;
 					maxProfiles = 2;
+					planExpiresAt = monthlyExpiryFrom(vipClaim.received_at);
 				}
 			}
 
-			const { data: member, error } = await supabase
+			const insertRow = {
+				email,
+				customer_name: payload.nama,
+				pin_hash: hashPin(payload.pin),
+				birth_date: payload.birthDateStr,
+				anchor_mode: payload.anchorMode || 'tilawah',
+				plan_type: planType,
+				max_profiles: maxProfiles,
+				has_sinergi_unlock: hasSinergi,
+				amount_paid: amountPaid,
+				payment_status: paymentStatus,
+				plan_expires_at: planExpiresAt
+			};
+			let { data: member, error } = await supabase
 				.from('vip_members')
-				.insert({
-					email,
-					customer_name: payload.nama,
-					pin_hash: hashPin(payload.pin),
-					birth_date: payload.birthDateStr,
-					anchor_mode: payload.anchorMode || 'tilawah',
-					plan_type: planType,
-					max_profiles: maxProfiles,
-					has_sinergi_unlock: hasSinergi,
-					amount_paid: amountPaid,
-					payment_status: paymentStatus
-				})
+				.insert(insertRow)
 				.select()
 				.single();
+
+			if (error && /plan_expires_at/i.test(String(error.message || ''))) {
+				const fallbackRow = { ...insertRow };
+				delete fallbackRow.plan_expires_at;
+				const retry = await supabase
+					.from('vip_members')
+					.insert(fallbackRow)
+					.select()
+					.single();
+				member = retry.data;
+				error = retry.error;
+			}
 
 			if (error) {
 				if (error.code === '23505' || /duplicate key/i.test(String(error.message || ''))) {
@@ -286,20 +310,33 @@ export default async function handler(req, res) {
 					const sinergiClaim = pendingClaims.find(claim => claim.entitlement === 'sinergi');
 					const previousPlan = String(member.plan_type || 'bulanan').toLowerCase();
 					const updates = vipClaim.entitlement === 'vip_lifetime'
-						? { plan_type: 'sekali_bayar', payment_status: 'active', has_sinergi_unlock: true, amount_paid: 149000, max_profiles: 5 }
+						? { plan_type: 'sekali_bayar', payment_status: 'active', has_sinergi_unlock: true, amount_paid: 149000, max_profiles: 5, plan_expires_at: null }
 						: {
 							plan_type: previousPlan === 'sekali_bayar' ? 'sekali_bayar' : 'bulanan',
 							payment_status: 'active',
 							amount_paid: 29000,
-							max_profiles: previousPlan === 'sekali_bayar' ? 5 : 2
+							max_profiles: previousPlan === 'sekali_bayar' ? 5 : 2,
+							plan_expires_at: previousPlan === 'sekali_bayar' ? member.plan_expires_at || null : monthlyExpiryFrom(vipClaim.received_at)
 						};
 					if (sinergiClaim) updates.has_sinergi_unlock = true;
-					const { data: updatedMember, error: updateError } = await supabase
+					let updateAttempt = await supabase
 						.from('vip_members')
 						.update(updates)
 						.eq('email', email)
 						.select('*')
 						.single();
+					if (updateAttempt.error && /plan_expires_at/i.test(String(updateAttempt.error.message || '')) && Object.prototype.hasOwnProperty.call(updates, 'plan_expires_at')) {
+						const fallbackUpdates = { ...updates };
+						delete fallbackUpdates.plan_expires_at;
+						updateAttempt = await supabase
+							.from('vip_members')
+							.update(fallbackUpdates)
+							.eq('email', email)
+							.select('*')
+							.single();
+					}
+					const updatedMember = updateAttempt.data;
+					const updateError = updateAttempt.error;
 					if (updateError) throw updateError;
 					if (updatedMember) activeMember = updatedMember;
 					await markPaymentClaimsApplied([vipClaim.message_id, sinergiClaim ? sinergiClaim.message_id : null], email);
@@ -310,6 +347,23 @@ export default async function handler(req, res) {
 						planType: member.plan_type || 'bulanan'
 					});
 				}
+			}
+
+			const planTypeNow = String(activeMember.plan_type || '').toLowerCase();
+			const expiryTime = activeMember.plan_expires_at ? new Date(activeMember.plan_expires_at).getTime() : NaN;
+			if (planTypeNow === 'bulanan' && Number.isFinite(expiryTime) && expiryTime <= Date.now()) {
+				const expiredLabel = new Date(expiryTime).toLocaleDateString('id-ID', {
+					day: '2-digit',
+					month: 'long',
+					year: 'numeric',
+					timeZone: 'Asia/Jakarta'
+				});
+				return res.status(403).json({
+					error: `Langganan bulanan sudah berakhir pada ${expiredLabel}. Silakan perpanjang 30 hari.`,
+					code: 'SUBSCRIPTION_EXPIRED',
+					planType: 'bulanan',
+					expiredAt: activeMember.plan_expires_at
+				});
 			}
 
 			const { data: profiles } = await supabase
