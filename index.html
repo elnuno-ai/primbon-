@@ -849,9 +849,10 @@
               </button>
 
               <div class="pt-2 border-t border-lontar-200 space-y-2">
-                <button type="button" onclick="quickDemoVipLogin()" class="w-full py-2 px-3 rounded-xl bg-lontar-200 hover:bg-lontar-300 text-lumut-900 font-bold text-[11px] transition">
-                  Masuk Cepat dengan Akun Demo (Raka Pratama • Bulanan)
-                </button>
+                <a href="mailto:zahira.dmc@gmail.com?subject=Bantuan%20Member%20VIP%20-%20Pawukon%20%26%20Kalpa" class="w-full py-2 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 font-bold text-[11px] transition flex items-center justify-center gap-1.5 text-center">
+                  <i data-lucide="mail" class="w-3.5 h-3.5 shrink-0"></i>
+                  <span>Bantuan via Email: zahira.dmc@gmail.com</span>
+                </a>
                 <button type="button" onclick="renewVipMonthly()" class="w-full py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 font-bold text-[11px] transition">
                   Perpanjang Langganan Bulanan (Rp 29.000)
                 </button>
@@ -2979,7 +2980,7 @@
       );
 
       if (!found) {
-        showToast('Email/WhatsApp atau PIN tidak cocok. Silakan daftar baru atau gunakan Akun Demo.');
+        showToast('Email/WhatsApp atau PIN tidak cocok. Silakan daftar baru atau hubungi bantuan via email.');
         return;
       }
 
@@ -3023,24 +3024,6 @@
       closeVipAuthModal();
       switchTab('vip');
       showToast(`Berhasil masuk sebagai ${found.nama} (${found.planType === 'sekali_bayar' ? 'Sekali Bayar' : 'Bulanan'}).`);
-    }
-
-    function quickDemoVipLogin() {
-      const adminData = getAdminData();
-      const demoAcc = (adminData.vipMembersRegistry || []).find(u => u.email === 'raka@email.com') || (adminData.vipMembersRegistry || [])[0];
-      const defaults = getDefaultAppState();
-      appState.members = [defaults.members[0]];
-      if (demoAcc) {
-        appState.isVipLoggedIn = true;
-        appState.viewMode = 'vip';
-        appState.vipAccount = demoAcc;
-        appState.activeMemberId = defaults.members[0].id;
-        saveState();
-        recordVipMemberActivity('Login Demo Member VIP');
-      }
-      closeVipAuthModal();
-      switchTab('vip');
-      showToast('Masuk sebagai Raka Pratama (Paket Bulanan).');
     }
 
     function signInVipDemoMode() {
